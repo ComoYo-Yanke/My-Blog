@@ -29,7 +29,7 @@
             --success: #16a34a;
             --code-bg: rgba(255, 255, 255, .62);
 
-            --grid: rgba(15, 23, 42, .10);
+            --grid: rgba(15, 23, 42, .35);
             --grid-hot: color-mix(in srgb, var(--accent) 34%, transparent);
             --glow-a: #6366f1;
             --glow-b: #06b6d4;
@@ -70,7 +70,7 @@
             --success: #4ade80;
             --code-bg: rgba(255, 255, 255, .045);
 
-            --grid: rgba(255, 255, 255, .075);
+            --grid: rgba(255, 255, 255, .25);
             --glow-a: #4338ca;
             --glow-b: #0e7490;
             --glow-c: #be185d;
@@ -104,7 +104,7 @@
             --success: #2e7d32;
             --code-bg: rgba(255, 252, 245, .66);
 
-            --grid: rgba(61, 47, 30, .10);
+            --grid: rgba(61, 47, 30, .35);
             --glow-a: #d97706;
             --glow-b: #0d9488;
             --glow-c: #be185d;
@@ -168,12 +168,15 @@
             inset: 0;
             z-index: -2;
             pointer-events: none;
-            background-image:
-                linear-gradient(var(--grid) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-            background-size: 46px 46px;
-            -webkit-mask-image: radial-gradient(ellipse 130% 95% at 50% 0%, #000 34%, transparent 92%);
-            mask-image: radial-gradient(ellipse 130% 95% at 50% 0%, #000 34%, transparent 92%);
+        }
+
+        /* 粒子背景画布 */
+        #particles {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            filter: blur(1px);
         }
 
         /* 跟随鼠标的柔光：一层大而淡的径向光，靠渐变色收边，不用模糊 */
@@ -2050,15 +2053,16 @@
             z-index: 0;
         }
 
-        /* 淡淡的网格，给开屏一点纵深 */
+        /* 粒子，给开屏一点纵深 */
         .splash::after {
             content: '';
             position: absolute;
             inset: 0;
             background-image:
-                linear-gradient(var(--grid) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-            background-size: 46px 46px;
+                radial-gradient(circle 3px, var(--grid) 100%, transparent 100%),
+                radial-gradient(circle 2px, var(--grid) 100%, transparent 100%);
+            background-size: 32px 32px, 48px 48px;
+            background-position: 0 0, 24px 24px;
             -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, transparent 68%);
             mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, transparent 68%);
             pointer-events: none;
@@ -2426,6 +2430,9 @@
 </head>
 
 <body>
+
+    <!-- 粒子背景画布 -->
+    <canvas id="particles"></canvas>
 
     <!-- 开屏：原子标志 + 进度条；内容淡出后遮罩向下滑走并淡出 -->
     <div class="splash" id="splash" aria-hidden="true">

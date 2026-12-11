@@ -1537,6 +1537,166 @@ function initCursorFx() {
 }
 
 /* ============================================================
+   11.5 等高线背景（Canvas）
+   ============================================================ */
+function initParticles() {
+    const canvas = document.getElementById('particles');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    /* 减少动效偏好检查 */
+    if (reducedMotion()) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let mouseX = -1000, mouseY = -1000;
+    let lines = [];
+
+    /* 画布尺寸适配 */
+    function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        initLines();
+    }
+
+    /* 初始化等高线 */
+    function initLines() {
+        lines = [];
+        const lineCount = Math.ceil(width / 12); /* 线的数量 */
+        const segmentHeight = 8; /* 每段的高度 */
+        const segments = Math.ceil(height / segmentHeight) + 2;
+
+        for (let i = 0; i < lineCount; i++) {
+            const baseX = i * 12 + Math.random() * 4;
+            const points = [];
+
+            for (let j = 0; j < segments; j++) {
+                /* 每条线有轻微的波浪效果 */
+                const waveOffset = Math.sin(j * 0.15 + i * 0.3) * 3;
+                points.push({
+                    x: baseX + waveOffset,
+                    y: j * segmentHeight,
+                    opacity: 0.25,
+                    targetOpacity: 0.25
+                });
+            }
+
+            lines.push({ points, baseX });
+        }
+    }
+
+    /* 鼠标移动时更新位置 */
+    function onMouseMove(e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    }
+
+    /* 鼠标离开时重置 */
+    function onMouseLeave() {
+        mouseX = -1000;
+        mouseY = -1000;
+    }
+
+    /* 获取当前主题的光圈颜色 */
+    function getGlowColor() {
+        const style = getComputedStyle(document.documentElement);
+        const accent = style.getPropertyValue('--accent').trim();
+        return accent || '#6366f1';
+    }
+
+    /* 绘制循环 */
+    let time = 0;
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        const glowColor = getGlowColor();
+        const mouseRadius = 180; /* 鼠标影响范围 */
+        const style = getComputedStyle(document.documentElement);
+        const gridColor = style.getPropertyValue('--grid').trim();
+
+        time += 0.008; /* 动画速度 */
+
+        for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+            const line = lines[lineIdx];
+
+            /* 更新每个点的 x 坐标（波浪动画） */
+            for (let j = 0; j < line.points.length; j++) {
+                const p = line.points[j];
+                /* 波浪效果：随时间流动 */
+                const wave = Math.sin(j * 0.15 + time + lineIdx * 0.3) * 3;
+                p.x = line.baseX + wave;
+            }
+
+            /* 绘制线段 */
+            for (let i = 0; i < line.points.length - 1; i++) {
+                const p1 = line.points[i];
+                const p2 = line.points[i + 1];
+
+                /* 计算这两个点的鼠标影响 */
+                const dx1 = p1.x - mouseX;
+                const dy1 = p1.y - mouseY;
+                const dist1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
+                const factor1 = dist1 < mouseRadius ? 1 - dist1 / mouseRadius : 0;
+
+                const dx2 = p2.x - mouseX;
+                const dy2 = p2.y - mouseY;
+                const dist2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+                const factor2 = dist2 < mouseRadius ? 1 - dist2 / mouseRadius : 0;
+
+                const avgFactor = (factor1 + factor2) / 2;
+
+                /* 平滑过渡透明度 */
+                const targetOpacity = 0.25 + avgFactor * 0.55;
+                p1.opacity += (targetOpacity - p1.opacity) * 0.15;
+
+                /* 绘制这一段 */
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+
+                if (avgFactor > 0.05) {
+                    /* 鼠标附近使用光圈颜色 */
+                    ctx.strokeStyle = hexToRgba(glowColor, p1.opacity);
+                    ctx.lineWidth = 0.5 + avgFactor * 0.8;
+                } else {
+                    /* 普通线段使用主题色 */
+                    ctx.strokeStyle = gridColor.startsWith('rgba')
+                        ? gridColor.replace(/[\d.]+\)$/, p1.opacity + ')')
+                        : `rgba(100, 100, 100, ${p1.opacity})`;
+                    ctx.lineWidth = 0.5;
+                }
+
+                ctx.stroke();
+            }
+        }
+
+        requestAnimationFrame(draw);
+    }
+
+    /* HEX 转 RGBA */
+    function hexToRgba(hex, alpha) {
+        hex = hex.replace('#', '');
+        if (hex.length === 3) {
+            hex = hex.split('').map(c => c + c).join('');
+        }
+        const r = parseInt(hex.substring(0, 2), 16);
+        const g = parseInt(hex.substring(2, 4), 16);
+        const b = parseInt(hex.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    /* 初始化 */
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseleave', onMouseLeave);
+    draw();
+}
+
+/* ============================================================
    12. 原子鼠标 / 开屏
    ============================================================ */
 function initAtomCursor() {
@@ -1632,6 +1792,7 @@ function init() {
     updateTranslateBtn();
     loadGoogleTranslate();
     initCursorFx();
+    initParticles();
     initAtomCursor();
 
     /* 首屏渲染完后应用中英设置 */
