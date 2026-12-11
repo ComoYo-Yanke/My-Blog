@@ -11,6 +11,7 @@
     <style>
         /* ===================== 设计变量 ===================== */
         :root {
+            
             color-scheme: light;
 
             --bg: #e9eef8;
@@ -388,6 +389,16 @@
             background: linear-gradient(135deg, var(--accent), var(--accent-2));
             color: #fff;
             box-shadow: 0 2px 8px -2px var(--accent);
+        }
+
+        .lang-btn {
+            width: auto;
+            min-width: 28px;
+            padding: 0 9px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--mono);
+            letter-spacing: .02em;
         }
 
         .translate-btn {
@@ -2450,7 +2461,7 @@
             <div class="splash-word">CoMoYo-Yanke</div>
             <div class="splash-bar"><i></i></div>
             <div class="splash-meta">
-                <span>Loading</span>
+                <span data-i18n="splash-loading">Loading</span>
                 <span class="splash-dots"><i></i><i></i><i></i></span>
             </div>
         </div>
@@ -2498,16 +2509,17 @@
                 <span class="brand-dot"></span>CoMoYo-Yanke
             </a>
             <div class="nav-links">
-                <a data-nav="home" onclick="navigate('home')">Home</a>
-                <a data-nav="posts" onclick="navigate('posts')">Posts</a>
-                <a data-nav="projects" onclick="navigate('projects')">Projects</a>
-                <a data-nav="about" onclick="navigate('about')">About</a>
+                <a data-nav="home" onclick="navigate('home')" data-i18n="nav-home">Home</a>
+                <a data-nav="posts" onclick="navigate('posts')" data-i18n="nav-posts">Posts</a>
+                <a data-nav="projects" onclick="navigate('projects')" data-i18n="nav-projects">Projects</a>
+                <a data-nav="about" onclick="navigate('about')" data-i18n="nav-about">About</a>
             </div>
             <div class="controls">
                 <!-- TODO -->
                 <!-- <button class="translate-btn" onclick="toggleTranslate()" id="translateBtn">
-                    🌐 <span>中文</span> 
+                    🌐 <span>中文</span>
                 </button>  -->
+                <button class="theme-btn lang-btn" id="langBtn" onclick="toggleLang()" title="Switch language">中</button>
                 <div class="theme-switch">
                     <button class="theme-btn" data-theme-btn="light" title="Light">☀️</button>
                     <button class="theme-btn" data-theme-btn="sepia" title="Sepia">📖</button>
@@ -2528,22 +2540,22 @@
                         <span class="handle">@ComoYo-Yanke</span>
                     </div>
                 </div>
-                <p class="profile-bio" id="sidebar-bio">A place to record learning, thoughts and life.</p>
-                <div class="status"><span class="dot"></span>Building things on the web</div>
+                <p class="profile-bio" id="sidebar-bio" data-i18n="hero-bio">A place to record learning, thoughts and life.</p>
+                <div class="status"><span class="dot"></span><span data-i18n="sidebar-status">Building things on the web</span></div>
 
                 <div class="stat-row">
-                    <a class="stat" onclick="navigate('posts')"><b id="stat-posts">—</b><span>Posts</span></a>
-                    <a class="stat" onclick="navigate('projects')"><b id="stat-projects">—</b><span>Projects</span></a>
-                    <div class="stat"><b id="stat-stars">—</b><span>Stars</span></div>
+                    <a class="stat" onclick="navigate('posts')"><b id="stat-posts">—</b><span data-i18n="tile-posts">Posts</span></a>
+                    <a class="stat" onclick="navigate('projects')"><b id="stat-projects">—</b><span data-i18n="tile-projects">Projects</span></a>
+                    <div class="stat"><b id="stat-stars">—</b><span data-i18n="tile-stars">Stars</span></div>
                 </div>
 
                 <div class="socials" id="sidebar-socials"></div>
             </div>
 
             <div class="side-card glass">
-                <div class="side-title">Topics</div>
+                <div class="side-title" data-i18n="sidebar-topics">Topics</div>
                 <div class="chips" id="sidebar-tags"></div>
-                <div class="side-title">Stack</div>
+                <div class="side-title" data-i18n="sidebar-stack">Stack</div>
                 <div class="chips" id="sidebar-stack"></div>
             </div>
         </aside>
@@ -2552,7 +2564,7 @@
     </div>
 
     <footer>
-        © 2026 CoMoYo-Yanke · Powered by
+        © 2026 CoMoYo-Yanke · <span data-i18n="footer">Powered by</span>
         <a href="https://pages.cloudflare.com" target="_blank">Cloudflare Pages</a>
     </footer>
 

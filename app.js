@@ -1,4 +1,157 @@
 /* ============================================================
+   0. 中英切换
+   ============================================================ */
+const I18N = {
+    /* 导航 */
+    'nav-home':     { en: 'Home',    cn: '首页' },
+    'nav-posts':    { en: 'Posts',   cn: '文章' },
+    'nav-projects': { en: 'Projects',cn: '项目' },
+    'nav-about':    { en: 'About',   cn: '关于' },
+
+    /* 开屏 */
+    'splash-loading': { en: 'Loading', cn: '加载中' },
+
+    /* 首页 hero */
+    'hero-eyebrow': { en: '// welcome', cn: '// 欢迎' },
+    'hero-heading': null, /* 特殊处理：包含嵌套 span */
+    'hero-bio':     { en: 'A place to record learning, thoughts and life.', cn: '记录学习、思考与生活。' },
+
+    /* 搜索 */
+    'search-ph':   { en: 'Search posts and projects…', cn: '搜索文章与项目…' },
+    'search-hint': { en: 'Press', cn: '按' },
+    'search-or':   { en: 'or', cn: '或' },
+    'search-to':   { en: 'to jump here', cn: '快速搜索' },
+
+    /* 统计瓦片 */
+    'tile-posts':     { en: 'Posts',     cn: '文章' },
+    'tile-projects':  { en: 'Projects',  cn: '项目' },
+    'tile-stars':     { en: 'Stars',     cn: '收藏' },
+    'tile-languages': { en: 'Languages', cn: '语言' },
+    'tile-repos':     { en: 'Repos',     cn: '仓库' },
+    'tile-on-gitee':  { en: 'On Gitee',  cn: 'Gitee' },
+
+    /* 段落标题 */
+    'sec-latest':    { en: 'Latest Posts',     cn: '最新文章' },
+    'sec-featured':  { en: 'Featured Projects', cn: '精选项目' },
+    'sec-topics':    { en: 'Topics',            cn: '主题' },
+    'sec-all-posts': { en: 'All Posts',         cn: '所有文章' },
+    'sec-oss':       { en: 'Open Source Projects', cn: '开源项目' },
+    'sec-find-me':   { en: 'Find me on',         cn: '联系方式' },
+    'sec-about':     { en: 'About Me',           cn: '关于我' },
+
+    /* 链接 */
+    'view-all': { en: 'View all →', cn: '查看全部 →' },
+
+    /* 空状态 / 错误 */
+    'empty-posts':   { en: 'No posts yet.',           cn: '暂无文章。' },
+    'empty-projects':{ en: 'No projects yet.',        cn: '暂无项目。' },
+    'empty-topics':  { en: 'No topics yet',           cn: '暂无主题' },
+    'post-not-found':{ en: '😕 Post not found',       cn: '😕 文章未找到' },
+    'back-home':     { en: 'Back to home',            cn: '返回首页' },
+    'back-list':     { en: '← Back to list',          cn: '← 返回列表' },
+    'load-fail':     { en: '😕 Failed to load post',  cn: '😕 文章加载失败' },
+
+    /* 侧栏 */
+    'sidebar-status': { en: 'Building things on the web', cn: '正在构建互联网产品' },
+    'sidebar-topics': { en: 'Topics', cn: '主题' },
+    'sidebar-stack':  { en: 'Stack',  cn: '技术栈' },
+
+    /* 关于页 */
+    'about-hi':       { en: "Hi, I'm",                   cn: '你好，我是' },
+    'about-built':    { en: 'This blog is built with pure HTML + CSS + JavaScript and hosted on Cloudflare Pages.',
+                         cn: '本博客使用纯 HTML + CSS + JavaScript 构建，托管于 Cloudflare Pages。' },
+    'about-tech':     { en: 'Tech Stack',   cn: '技术栈' },
+    'about-contact':  { en: 'Contact',      cn: '联系方式' },
+
+    /* 页脚 */
+    'footer': { en: 'Powered by', cn: '由' },
+
+    /* 回到顶部 */
+    'backtop': { en: 'Back to top', cn: '回到顶部' },
+};
+
+function getLang() {
+    return localStorage.getItem('blog-lang') || 'en';
+}
+
+function setLang(lang) {
+    if (lang !== 'en' && lang !== 'cn') lang = 'en';
+    localStorage.setItem('blog-lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'cn' ? 'zh-CN' : 'en');
+
+    /* 更新语言切换按钮文字 */
+    const btn = document.getElementById('langBtn');
+    if (btn) btn.textContent = lang === 'cn' ? 'EN' : '中';
+
+    /* 先处理深层元素，再处理浅层，避免 innerHTML 覆盖子节点 */
+    const all = Array.from(document.querySelectorAll('[data-i18n]'));
+    all.sort((a, b) => {
+        const dA = a.closest('[data-i18n]') === a ? 0 : 1;
+        const dB = b.closest('[data-i18n]') === b ? 0 : 1;
+        return dB - dA;
+    });
+
+    for (const el of all) {
+        const key = el.getAttribute('data-i18n');
+
+        /* 特殊处理：hero 标题包含嵌套 <span class="grad">，I18N 中为 null */
+        if (key === 'hero-heading') {
+            const inner = el.querySelector('.grad');
+            if (inner) {
+                el.innerHTML = (lang === 'cn' ? '关于 ' : 'Notes on ')
+                    + '<span class="grad">' + (lang === 'cn' ? '代码、游戏与万物之间' : 'code, games &amp; everything in between') + '</span>';
+            }
+            continue;
+        }
+
+        const dict = I18N[key];
+        if (!dict) continue;
+
+        el.textContent = dict[lang] || dict.en;
+    }
+
+    /* 搜索框 placeholder 不在 data-i18n 流程里，单独处理 */
+    const si = document.getElementById('search-input');
+    if (si) si.placeholder = I18N['search-ph'][lang] || I18N['search-ph'].en;
+
+    /* 动态侧栏文本 */
+    const statusEl = document.querySelector('.status');
+    if (statusEl) {
+        const dot = statusEl.querySelector('.dot');
+        statusEl.textContent = I18N['sidebar-status'][lang] || I18N['sidebar-status'].en;
+        if (dot) statusEl.prepend(dot);
+    }
+
+    /* 侧栏 section 标题 */
+    document.querySelectorAll('.side-title').forEach(el => {
+        if (el.textContent.trim() === 'Topics' || el.textContent.trim() === '主题')
+            el.textContent = I18N['sidebar-topics'][lang] || I18N['sidebar-topics'].en;
+        if (el.textContent.trim() === 'Stack' || el.textContent.trim() === '技术栈')
+            el.textContent = I18N['sidebar-stack'][lang] || I18N['sidebar-stack'].en;
+    });
+
+    /* 回到顶部 tooltip */
+    const bt = document.getElementById('backtop');
+    if (bt) {
+        bt.title = I18N['backtop'][lang] || I18N['backtop'].en;
+        bt.setAttribute('aria-label', I18N['backtop'][lang] || I18N['backtop'].en);
+    }
+
+    /* 主题按钮 tooltip */
+    document.querySelectorAll('.theme-btn').forEach(b => {
+        const map = { light: { en: 'Light', cn: '浅色' }, sepia: { en: 'Sepia', cn: '护眼' }, dark: { en: 'Dark', cn: '深色' } };
+        const t = map[b.dataset.themeBtn];
+        if (t) b.title = t[lang] || t.en;
+    });
+
+    /* 更新页面 title */
+    const curHash = location.hash.replace('#/', '') || 'home';
+    const titleMap = { home: '', posts: I18N['nav-posts'][lang], projects: I18N['nav-projects'][lang], about: I18N['nav-about'][lang] };
+    const prefix = titleMap[curHash] || '';
+    document.title = prefix ? prefix + ' - ' + SITE.name : SITE.name + "'s Blog";
+}
+
+/* ============================================================
    1. 站点配置
    ============================================================ */
 const SITE = {
@@ -435,6 +588,7 @@ function enterPage() {
     void app.offsetWidth; /* 强制回流，动画才会重新开始 */
     app.classList.add('page-enter');
     updateBackTop();
+    setLang(getLang()); /* 每次路由切换后重新应用语言 */
 }
 
 /* 数字从 0 数到目标值 */
@@ -655,7 +809,7 @@ function renderHome() {
     const preview = sortedPosts().slice(0, HOME_POST_LIMIT);
     const postsHTML = preview.length
         ? preview.map(renderPostCard).join('')
-        : (postsError ? postsErrorHTML() : '<div class="empty">No posts yet.</div>');
+        : (postsError ? postsErrorHTML() : '<div class="empty" data-i18n="empty-posts">No posts yet.</div>');
 
     /* 首页只放 featured 的项目，没标注就退回前 3 个 */
     const featured = PROJECTS.filter(p => p.featured);
@@ -667,29 +821,29 @@ function renderHome() {
 
     app.innerHTML = `
     <section class="hero glass fade-in">
-      <div class="hero-eyebrow">// welcome</div>
-      <h1>Notes on <span class="grad">code, games &amp; everything in between</span></h1>
-      <p>${SITE.bio}</p>
+      <div class="hero-eyebrow" data-i18n="hero-eyebrow">// welcome</div>
+      <h1 data-i18n="hero-heading">Notes on <span class="grad">code, games &amp; everything in between</span></h1>
+      <p data-i18n="hero-bio">${SITE.bio}</p>
 ${searchBoxHTML()}
     </section>
 
     <div class="tiles fade-in">
-      <div class="tile glass"><b>${stats.posts}</b><span>Posts</span></div>
-      <div class="tile glass"><b>${stats.projects}</b><span>Projects</span></div>
-      <div class="tile glass"><b>${stats.stars}</b><span>Stars</span></div>
-      <div class="tile glass"><b>${stats.languages}</b><span>Languages</span></div>
+      <div class="tile glass"><b>${stats.posts}</b><span data-i18n="tile-posts">Posts</span></div>
+      <div class="tile glass"><b>${stats.projects}</b><span data-i18n="tile-projects">Projects</span></div>
+      <div class="tile glass"><b>${stats.stars}</b><span data-i18n="tile-stars">Stars</span></div>
+      <div class="tile glass"><b>${stats.languages}</b><span data-i18n="tile-languages">Languages</span></div>
     </div>
 
     <div id="search-results" hidden></div>
 
     <div id="home-default">
-      <div class="section-title">Latest Posts${POSTS.length ? `<a class="view-all" onclick="navigate('posts')">View all →</a>` : ''}</div>
+      <div class="section-title"><span data-i18n="sec-latest">Latest Posts</span>${POSTS.length ? `<a class="view-all" onclick="navigate('posts')" data-i18n="view-all">View all →</a>` : ''}</div>
       <div class="post-list fade-in">${postsHTML}</div>
 
-      <div class="section-title">Featured Projects${PROJECTS.length ? `<a class="view-all" onclick="navigate('projects')">View all →</a>` : ''}</div>
+      <div class="section-title"><span data-i18n="sec-featured">Featured Projects</span>${PROJECTS.length ? `<a class="view-all" onclick="navigate('projects')" data-i18n="view-all">View all →</a>` : ''}</div>
       <div class="project-grid fade-in">${projectsPreview}</div>
 
-      ${tags.length ? `<div class="section-title">Topics</div>
+      ${tags.length ? `<div class="section-title"><span data-i18n="sec-topics">Topics</span></div>
       <div class="chips fade-in">${chipsHTML(tags)}</div>` : ''}
     </div>
   `;
@@ -708,11 +862,11 @@ function renderPosts() {
 
     app.innerHTML = `
     <div class="fade-in">
-      <div class="section-title">All Posts${POSTS.length ? `<span class="count">${POSTS.length}</span>` : ''}</div>
+      <div class="section-title"><span data-i18n="sec-all-posts">All Posts</span>${POSTS.length ? `<span class="count">${POSTS.length}</span>` : ''}</div>
       ${tags.length ? `<div class="chips" style="margin-bottom:18px">${chipsHTML(tags)}</div>` : ''}
       <div class="post-list">${postCardsHTML()}</div>
 
-      <div class="section-title">Find me on</div>
+      <div class="section-title"><span data-i18n="sec-find-me">Find me on</span></div>
 ${contactCardHTML()}
     </div>
   `;
@@ -782,25 +936,25 @@ function renderProjects() {
 
     const grid = PROJECTS.length
         ? PROJECTS.map(renderProjectCard).join('')
-        : '<div class="empty">No projects yet.</div>';
+        : '<div class="empty" data-i18n="empty-projects">No projects yet.</div>';
 
     const stats = siteStats();
     const onGitee = PROJECTS.filter(p => p.host === 'gitee').length;
 
     app.innerHTML = `
     <div class="fade-in">
-      <div class="section-title">Open Source Projects${PROJECTS.length ? `<span class="count">${PROJECTS.length}</span>` : ''}</div>
+      <div class="section-title"><span data-i18n="sec-oss">Open Source Projects</span>${PROJECTS.length ? `<span class="count">${PROJECTS.length}</span>` : ''}</div>
 
       <div class="tiles" style="margin-bottom:20px">
-        <div class="tile glass"><b>${stats.projects}</b><span>Repos</span></div>
-        <div class="tile glass"><b>${stats.stars}</b><span>Stars</span></div>
-        <div class="tile glass"><b>${stats.languages}</b><span>Languages</span></div>
-        <div class="tile glass"><b>${onGitee}</b><span>On Gitee</span></div>
+        <div class="tile glass"><b>${stats.projects}</b><span data-i18n="tile-repos">Repos</span></div>
+        <div class="tile glass"><b>${stats.stars}</b><span data-i18n="tile-stars">Stars</span></div>
+        <div class="tile glass"><b>${stats.languages}</b><span data-i18n="tile-languages">Languages</span></div>
+        <div class="tile glass"><b>${onGitee}</b><span data-i18n="tile-on-gitee">On Gitee</span></div>
       </div>
 
       <div class="project-grid">${grid}</div>
 
-      <div class="section-title">Find me on</div>
+      <div class="section-title"><span data-i18n="sec-find-me">Find me on</span></div>
 ${contactCardHTML()}
     </div>
   `;
@@ -816,13 +970,13 @@ function renderAbout() {
 
     app.innerHTML = `
     <div class="fade-in">
-      <div class="section-title">About Me</div>
+      <div class="section-title"><span data-i18n="sec-about">About Me</span></div>
       <div class="about-card">
-        <h2>Hi, I'm ${SITE.name} 👋</h2>
-        <p>${SITE.bio}</p>
-        <p>This blog is built with pure HTML + CSS + JavaScript and hosted on Cloudflare Pages.</p>
+        <h2><span data-i18n="about-hi">Hi, I'm</span> ${SITE.name} 👋</h2>
+        <p data-i18n="hero-bio">${SITE.bio}</p>
+        <p data-i18n="about-built">This blog is built with pure HTML + CSS + JavaScript and hosted on Cloudflare Pages.</p>
 
-        <h3>Tech Stack</h3>
+        <h3><span data-i18n="about-tech">Tech Stack</span></h3>
         <ul>
           <li>Hosting: Cloudflare Pages</li>
           <li>Markdown: marked.js</li>
@@ -830,7 +984,7 @@ function renderAbout() {
           <li>Translation: Google Translate widget (one-click)</li>
         </ul>
 
-        <h3>Contact</h3>${contactRowsHTML()}
+        <h3><span data-i18n="about-contact">Contact</span></h3>${contactRowsHTML()}
       </div>
     </div>
   `;
@@ -846,9 +1000,9 @@ async function renderPost(slug, seq) {
     if (!meta) {
         app.innerHTML = `
       <div class="empty fade-in">
-        <p>😕 Post not found</p>
+        <p data-i18n="post-not-found">😕 Post not found</p>
         ${postsError ? postsErrorHTML() : ''}
-        <p style="margin-top:10px"><a onclick="navigate('home')" style="cursor:pointer">Back to home</a></p>
+        <p style="margin-top:10px"><a onclick="navigate('home')" style="cursor:pointer" data-i18n="back-home">Back to home</a></p>
       </div>`;
         return;
     }
@@ -856,7 +1010,7 @@ async function renderPost(slug, seq) {
     document.title = meta.title + ' - ' + SITE.name;
 
     app.innerHTML = `
-    <a class="back-btn" onclick="navigate('home')">← Back to list</a>
+    <a class="back-btn" onclick="navigate('home')" data-i18n="back-list">← Back to list</a>
     <article class="fade-in">
       <header class="article-header">
         <h1>${meta.title}</h1>
@@ -885,7 +1039,7 @@ async function renderPost(slug, seq) {
         updateReadProgress();
     } catch (e) {
         if (seq !== navSeq) return;
-        body.innerHTML = `<div class="empty">😕 Failed to load post (posts/${file})</div>`;
+        body.innerHTML = `<div class="empty" data-i18n="load-fail">😕 Failed to load post</div>`;
         return;
     }
     /* 翻译是可选项，单独兜底：它自己出问题也不能把已经渲染好的正文顶掉 */
@@ -1140,7 +1294,7 @@ function searchBoxHTML() {
                placeholder="Search posts and projects…" aria-label="Search posts and projects">
         <button id="search-clear" class="search-clear" type="button" hidden aria-label="Clear search">✕</button>
       </div>
-      <div class="search-hint">Press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> to jump here</div>`;
+      <div class="search-hint"><span data-i18n="search-hint">Press</span> <kbd>/</kbd> <span data-i18n="search-or">or</span> <kbd>Ctrl</kbd>+<kbd>K</kbd> <span data-i18n="search-to">to jump here</span></div>`;
 }
 
 let lastQuery = '';   // 从结果点进文章再退回来，别把搜的词弄丢了
@@ -1305,7 +1459,7 @@ function updateSidebar() {
     const tagBox = document.getElementById('sidebar-tags');
     if (tagBox) {
         const tags = topTags(8);
-        tagBox.innerHTML = tags.length ? chipsHTML(tags) : '<span class="chip">No topics yet</span>';
+        tagBox.innerHTML = tags.length ? chipsHTML(tags) : '<span class="chip" data-i18n="empty-topics">No topics yet</span>';
     }
 
     const stackBox = document.getElementById('sidebar-stack');
@@ -1321,6 +1475,7 @@ function updateSidebar() {
     if (soc) soc.innerHTML = socialButtons();
 
     animateCounts(); /* 侧栏 Posts / Projects / Stars 数一遍 */
+    setLang(getLang()); /* 侧栏内容更新后重新应用语言 */
 }
 
 /* ============================================================
@@ -1479,6 +1634,11 @@ function init() {
     initCursorFx();
     initAtomCursor();
 
+    /* 首屏渲染完后应用中英设置 */
+    Promise.resolve(firstRender)
+        .then(() => setLang(getLang()))
+        .catch(() => setLang(getLang()));
+
     /* 从开始加载算起：至少 1.5s 才退场，最晚 1.9s 开始退，3s 内收干净 */
     const SPLASH_MIN = 1500;
     const SPLASH_MAX = 1900;
@@ -1487,6 +1647,10 @@ function init() {
     };
     Promise.resolve(firstRender).then(dismiss).catch(dismiss);
     setTimeout(hideSplash, Math.max(0, SPLASH_MAX - performance.now()));
+}
+
+function toggleLang() {
+    setLang(getLang() === 'en' ? 'cn' : 'en');
 }
 
 document.addEventListener('DOMContentLoaded', init);

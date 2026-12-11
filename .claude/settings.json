@@ -1,7 +1,23 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest2/patch_splash.py)"
+      "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest2/patch_splash.py)",
+      "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest2/lang.py)",
+      "Bash(mkdir -p C:/Users/Yanke/AppData/Local/Temp/mtest3)",
+      "Bash(python -c \"import requests; print\\('ok'\\)\")",
+      "Bash(pip install *)",
+      "Bash(python -c \"import requests,websocket; print\\('ok'\\)\")",
+      "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest3/lang.py)",
+      "Bash(node C:/Users/Yanke/AppData/Local/Temp/mtest3/lang.mjs)",
+      "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest3/lang3.py)",
+      "Bash(mkdir -p C:/Users/Yanke/AppData/Local/Temp/mtest4)",
+      "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest4/lang.py)",
+      "Bash(python -m json.tool)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\Yanke\\AppData\\Local\\Temp\\mtest2",
+      "C:\\Users\\Yanke\\AppData\\Local\\Temp\\mtest3",
+      "C:\\Users\\Yanke\\AppData\\Local\\Temp"
     ]
   }
 }

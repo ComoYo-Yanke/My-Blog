@@ -1,5 +1,29 @@
 [
   {
+    "slug": "AI浪潮与软件从业者的十字路口",
+    "file": "AI浪潮与软件从业者的十字路口.md",
+    "title": "The AI Wave and Where Software Professionals Go From Here",
+    "date": "2026-12-11",
+    "tags": [
+      "Essay",
+      "AI"
+    ],
+    "excerpt": "What happened in AI during 2025–2026, and where should we — the people who write code for a living — go from here?"
+  },
+  {
+    "slug": "whats-happening-lately",
+    "file": "whats-happening-lately.md",
+    "title": "What's Happening Lately — A Catch-Up on Tech, Sports, and Beyond",
+    "date": "2026-12-11",
+    "tags": [
+      "News",
+      "Tech",
+      "Sports",
+      "Commentary"
+    ],
+    "excerpt": "From leadership shakeups at NVIDIA to Premier League drama, from China's tech ambitions to the ever-evolving AI landscape — here's what's been making headlines lately."
+  },
+  {
     "slug": "蓝桥杯算法试题与解析",
     "file": "蓝桥杯算法试题与解析.md",
     "title": "蓝桥杯算法试题与解析",
