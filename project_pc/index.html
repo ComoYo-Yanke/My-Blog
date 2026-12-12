@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四川专升本 · 计算机基础学习工具</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<a href="../index.html" class="back-to-blog">← 返回博客</a>
+
+<div class="header">
+  <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 夜间模式</button>
+  <h1>📚 四川专升本 · 计算机基础学习工具</h1>
+  <p id="headerStats">知识点背诵 + 模拟测验 | 全面覆盖考试大纲</p>
+</div>
+
+<div class="tab-nav" id="tabNav">
+  <button class="tab-btn active" data-tab="knowledge">📖 知识点背诵</button>
+  <button class="tab-btn" data-tab="mindmap">🧠 知识图谱</button>
+  <button class="tab-btn" data-tab="flashcard">🃏 闪卡记忆</button>
+  <button class="tab-btn" data-tab="quiz">📝 模拟测验</button>
+</div>
+
+<div class="container">
+  <!-- 知识点面板 -->
+  <div class="panel active" id="panel-knowledge">
+    <div class="search-box">
+      <input type="text" id="knowledgeSearch" placeholder="搜索知识点..." oninput="searchKnowledge(this.value)">
+    </div>
+    <div id="chapterList" class="chapter-list"></div>
+    <div id="knowledgeDetail" style="display:none"></div>
+  </div>
+
+  <!-- 知识图谱面板 - 3D星座图 -->
+  <div class="panel" id="panel-mindmap">
+    <div class="graph3d-wrapper">
+      <div class="graph3d-main" id="graph3dMain">
+        <canvas id="graph3dCanvas"></canvas>
+        <div class="graph3d-overlay-top">
+          <div class="graph3d-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#4cc9f0;box-shadow:0 0 8px #4cc9f0"></span>核心</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#7209b7;box-shadow:0 0 8px #7209b7"></span>章节</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f72585;box-shadow:0 0 8px #f72585"></span>知识点</span>
+            <span class="legend-item legend-line"><span style="border-top:1.5px solid rgba(255,180,0,.5);width:24px;display:inline-block"></span>跨章关联</span>
+          </div>
+        </div>
+        <div class="graph3d-overlay-bottom">
+          <span class="graph3d-hint">🖱️ 拖拽旋转 · 滚轮缩放 · 点击节点查看详情 · 双击空白重置</span>
+        </div>
+        <div class="graph3d-controls">
+          <button onclick="g3dZoomIn()" title="放大">+</button>
+          <button onclick="g3dZoomOut()" title="缩小">−</button>
+          <button onclick="g3dReset()" title="重置">⟳</button>
+          <button onclick="g3dToggleLinks()" id="btnG3dLinks" title="切换关联线" class="active">◈</button>
+          <button onclick="g3dEnterShot()" title="截图模式">📷</button>
+          <button onclick="g3dFullscreen()" title="全屏">⛶</button>
+        </div>
+      </div>
+      <div class="graph3d-detail" id="graph3dDetail">
+        <div class="detail-drag-handle" id="detailDragHandle"><span></span></div>
+        <div class="detail-header">
+          <button class="detail-close" onclick="g3dCloseDetail()">✕</button>
+          <div class="detail-icon" id="detailIcon"></div>
+          <h3 id="detailTitle"></h3>
+          <span class="detail-tag" id="detailTag"></span>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+        <div class="detail-footer" id="detailFooter"></div>
+      </div>
+    </div>
+    <button class="g3d-shot-exit" id="g3dShotExit" onclick="g3dExitShot()" title="退出截图模式">✕ 退出截图</button>
+  </div>
+
+  <!-- 闪卡面板 -->
+  <div class="panel" id="panel-flashcard">
+    <div class="flashcard-area">
+      <div class="flashcard-controls" id="flashcardChapterSelect"></div>
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-inner" id="flashcardInner">
+          <div class="flashcard-face flashcard-front">
+            <h3 id="fcQuestion">加载中...</h3>
+            <p class="flashcard-hint">点击卡片查看背面</p>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="content" id="fcAnswer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flashcard-nav">
+        <button class="prev-btn" onclick="prevCard()">← 上一张</button>
+        <span class="flashcard-counter" id="fcCounter">1/1</span>
+        <button class="next-btn" onclick="nextCard()">下一张 →</button>
+      </div>
+      <div class="fc-mark-btns">
+        <button class="fc-mark-btn dont-know" onclick="markCard(false)">❌ 不熟</button>
+        <button class="fc-mark-btn shuffle-btn" onclick="shuffleCards()">🔀 随机顺序</button>
+        <button class="fc-mark-btn know" onclick="markCard(true)">✅ 已掌握</button>
+      </div>
+      <div style="text-align:center;margin-top:8px;font-size:.8em;color:var(--text-light)" id="fcStats"></div>
+    </div>
+  </div>
+
+  <!-- 测验面板 -->
+  <div class="panel" id="panel-quiz">
+    <div id="quizSetup" class="quiz-setup">
+      <h2>📝 模拟测验</h2>
+      <p>选择测验范围，开始练习吧！</p>
+      <div class="quiz-options" id="quizChapterSelect"></div>
+      <div style="margin-bottom:16px">
+        <label style="font-size:.9em;color:var(--text-light)">题目数量：</label>
+        <select id="quizCount" style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);font-size:.9em">
+          <option value="10">10题</option>
+          <option value="20" selected>20题</option>
+          <option value="30">30题</option>
+          <option value="50">50题</option>
+        </select>
+      </div>
+      <button class="start-quiz-btn" onclick="startQuiz()">开始测验</button>
+    </div>
+    <div id="quizArea" class="quiz-area" style="display:none"></div>
+    <div id="quizResult" class="result-card" style="display:none"></div>
+  </div>
+</div>
+
+<!-- 数据文件（知识点和题库独立维护） -->
+<script src="js/data-knowledge.js"></script>
+<script src="js/data-questions.js"></script>
+<!-- 应用逻辑 -->
+<script src="js/app.js"></script>
+<script src="js/mindmap.js"></script>
+
+<!-- 主题：与 app.js 的 body.dark 机制保持一致，避免闪烁 -->
+<script>
+(function(){
+    try {
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+        window.addEventListener('storage', function(e){
+            if (e.key === 'theme') document.body.classList.toggle('dark', e.newValue === 'dark');
+        });
+    } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

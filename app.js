@@ -229,6 +229,19 @@ const LANG_COLORS = {
 
 const PROJECTS = [
     {
+        name: '计算机基础学习工具',
+        desc: '四川专升本计算机基础学习工具 — 知识点背诵 + 知识图谱 + 闪卡记忆 + 模拟测验，全面覆盖考试大纲。',
+        url: './project_pc/index.html',
+        icon: '📚',
+        host: 'local',
+        featured: true,
+        langs: [
+            { name: 'JavaScript', pct: 70 },
+            { name: 'CSS', pct: 20 },
+            { name: 'HTML', pct: 10 },
+        ],
+    },
+    {
         name: 'MOA',
         desc: 'Minecraft Online Assistant — a desktop tool that simplifies online multiplayer, supporting LAN, VPN, server and intranet penetration. Fully free and non-profit.',
         url: 'https://github.com/ComoYo-Yanke/MOA',
@@ -885,7 +898,8 @@ function renderProjectCard(p, hl) {
     const langs = p.langs || [];
     const measured = langs.filter(l => typeof l.pct === 'number');
     const primary = langs[0];
-    const hostName = p.host === 'gitee' ? 'Gitee' : 'GitHub';
+    const isLocal = p.host === 'local';
+    const hostName = isLocal ? 'Local' : (p.host === 'gitee' ? 'Gitee' : 'GitHub');
 
     /* 语言占比条：只在拿到平台统计数据时才画 */
     const langBar = measured.length > 1
@@ -913,12 +927,16 @@ function renderProjectCard(p, hl) {
         ? `<span class="project-stars" title="${p.stars} star${p.stars === 1 ? '' : 's'} on ${hostName}">${ICONS.star} ${p.stars}</span>`
         : '';
 
+    /* 本地项目不新开窗口的 */
+    const linkAttrs = isLocal ? '' : 'target="_blank" rel="noopener"';
+    const hostIcon = isLocal ? '🔗' : (p.host === 'gitee' ? ICONS.gitee : ICONS.github);
+
     return `
-    <a class="project-card" href="${p.url}" target="_blank" rel="noopener">
+    <a class="project-card" href="${p.url}" ${linkAttrs}>
       <div class="project-head">
         <div class="project-icon">${p.icon}</div>
         <div class="project-name">${T('name', p.name)}</div>
-        <span class="project-host" title="Hosted on ${hostName}">${p.host === 'gitee' ? ICONS.gitee : ICONS.github}</span>
+        <span class="project-host" title="${isLocal ? 'Local project' : 'Hosted on ' + hostName}">${hostIcon}</span>
       </div>
       <div class="project-desc">${T('desc', p.desc)}</div>
       ${langBar}

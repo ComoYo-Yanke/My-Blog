@@ -12,7 +12,20 @@
       "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest3/lang3.py)",
       "Bash(mkdir -p C:/Users/Yanke/AppData/Local/Temp/mtest4)",
       "Bash(python -I C:/Users/Yanke/AppData/Local/Temp/mtest4/lang.py)",
-      "Bash(python -m json.tool)"
+      "Bash(python -m json.tool)",
+      "Bash(python check.py)",
+      "Bash(pkill -f \"http.server 8799\")",
+      "Bash(python shot.py)",
+      "Bash(python shot2.py)",
+      "Bash(python shot3.py)",
+      "Bash(python shot4.py)",
+      "Bash(python theme.py)",
+      "Bash(python mobile.py)",
+      "WebFetch(domain:jwc.cdutetc.cn)",
+      "WebFetch(domain:zsb.xdf.cn)",
+      "WebFetch(domain:jwc.cdisu.edu.cn)",
+      "Bash(python verify_err.py)",
+      "Bash(python final14.py)"
     ],
     "additionalDirectories": [
       "C:\\Users\\Yanke\\AppData\\Local\\Temp\\mtest2",
