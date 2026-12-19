@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="booting">
 
 <head>
     <meta charset="UTF-8">
@@ -2188,6 +2188,49 @@
             cursor: text;
         }
 
+        /* ===================== 启动黑色遮罩 ===================== */
+        /* 资源加载完之前罩住全屏（滚动条也隐藏掉），加载完由 JS 淡出后才开始开屏动画 */
+        html.booting {
+            overflow: hidden;
+            /* 脚本一直没跑起来时 3s 后自动解锁滚动，不能把页面锁死 */
+            animation: bootUnlock .01s linear 3s forwards;
+        }
+
+        @keyframes bootUnlock {
+            to {
+                overflow: auto;
+            }
+        }
+
+        .boot-mask {
+            position: fixed;
+            inset: 0;
+            z-index: 9998; /* 盖住 splash 和页面，留 9999 给原子指针 */
+            background: #000;
+            opacity: 1;
+            transition: opacity .6s ease;
+            /* 脚本一直没跑起来时 3s 后自动消失 */
+            animation: bootMaskFallback .01s linear 3s forwards;
+        }
+
+        @keyframes bootMaskFallback {
+            to {
+                visibility: hidden;
+                opacity: 0;
+            }
+        }
+
+        .boot-mask.gone {
+            opacity: 0;
+            pointer-events: none;
+            animation: none;
+        }
+
+        /* 加载前把页面背景的极光漂移也停住 */
+        html.booting body::before {
+            animation-play-state: paused;
+        }
+
         /* ===================== 开屏动画 ===================== */
         .splash {
             position: fixed;
@@ -2197,8 +2240,56 @@
             place-items: center;
             overflow: hidden;
             background: var(--bg);
-            /* JS 没跑起来时，2.8 秒后自己滑走并淡出，不能把页面锁死 */
-            animation: splashFallback .7s cubic-bezier(.33, 0, .2, 1) 2.8s forwards;
+        }
+
+        /* 还没拿到 .play 之前，开屏里所有 CSS 动画都停在 0 时刻，等加载完统一起跑 */
+        .splash:not(.play) *,
+        .splash:not(.play) *::before,
+        .splash:not(.play) *::after {
+            animation-play-state: paused !important;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            /* 开始播放后的兜底：正常由 hideSplash 在 2.2s 接管，这里防万一 */
+            .splash.play {
+                animation: splashFallback .7s cubic-bezier(.33, 0, .2, 1) 2.8s forwards;
+            }
+
+            /* 脚本一直没就绪时的逃生口：8 秒后自己滑走 */
+            .splash:not(.play) {
+                animation: splashStuckEscape .7s cubic-bezier(.33, 0, .2, 1) 8s forwards;
+            }
+        }
+
+        /* 浏览器完全禁用脚本时，恢复成旧的自带兜底 */
+        @media (scripting: none) {
+
+            .splash:not(.play),
+            .splash:not(.play) *,
+            .splash:not(.play) *::before,
+            .splash:not(.play) *::after {
+                animation-play-state: running !important;
+            }
+
+            .splash:not(.play) {
+                animation: splashStuckEscape .7s cubic-bezier(.33, 0, .2, 1) 2.8s forwards;
+            }
+
+            html.booting {
+                overflow: auto;
+                animation: none;
+            }
+
+            .boot-mask {
+                display: none;
+            }
+        }
+
+        @keyframes splashStuckEscape {
+            to {
+                transform: translateY(101%);
+                opacity: 0;
+            }
         }
 
         .splash::before {
@@ -3010,6 +3101,9 @@
 </head>
 
 <body>
+
+    <!-- 启动遮罩：资源全部加载完之前，纯黑罩住包括滚动条在内的全部内容 -->
+    <div class="boot-mask" id="boot-mask" aria-hidden="true"></div>
 
     <!-- 粒子背景画布 -->
     <canvas id="particles"></canvas>

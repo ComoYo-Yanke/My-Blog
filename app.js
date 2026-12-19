@@ -2011,23 +2011,46 @@ function init() {
     const firstRender = router();
     updateTranslateBtn();
     loadGoogleTranslate();
-    initCursorFx();
-    initParticles();
-    initAtomCursor();
 
     /* 首屏渲染完后应用中英设置 */
     Promise.resolve(firstRender)
         .then(() => setLang(getLang()))
         .catch(() => setLang(getLang()));
 
-    /* 从开始加载算起：至少 2.2s 才退场（让 WELCOME 动画放完），最晚 2.6s 开始退，3.7s 内收干净 */
-    const SPLASH_MIN = 2200;
-    const SPLASH_MAX = 2600;
-    const dismiss = () => {
-        setTimeout(hideSplash, Math.max(0, SPLASH_MIN - performance.now()));
+    /* 等首屏渲染、字体、页面资源全都就绪，才撤掉黑幕、开始所有动画。
+       开屏动画完整播放 SPLASH_DURATION 之后再退场 */
+    const SPLASH_DURATION = 2200;
+    let splashStarted = false;
+    const startSplash = () => {
+        if (splashStarted) return;
+        splashStarted = true;
+        const splash = document.getElementById('splash');
+        const mask = document.getElementById('boot-mask');
+        if (splash) splash.classList.add('play');
+        if (mask) mask.classList.add('gone');
+        /* 遮罩淡出结束后再移除它并恢复滚动 / 滚动条 */
+        setTimeout(() => {
+            if (mask && mask.parentNode) mask.parentNode.removeChild(mask);
+            document.documentElement.classList.remove('booting');
+        }, reducedMotion() ? 0 : 650);
+        setTimeout(hideSplash, reducedMotion() ? 0 : SPLASH_DURATION);
+        /* 加载期间环境动效也停着，和开屏动画一起启动 */
+        initCursorFx();
+        initParticles();
+        initAtomCursor();
     };
-    Promise.resolve(firstRender).then(dismiss).catch(dismiss);
-    setTimeout(hideSplash, Math.max(0, SPLASH_MAX - performance.now()));
+
+    const renderReady = Promise.resolve(firstRender).catch(() => { });
+    const fontsReady = document.fonts && document.fonts.ready
+        ? document.fonts.ready.catch(() => { })
+        : Promise.resolve();
+    const pageLoaded = new Promise(resolve => {
+        if (document.readyState === 'complete') resolve();
+        else window.addEventListener('load', () => resolve(), { once: true });
+    });
+    Promise.all([renderReady, fontsReady, pageLoaded]).then(startSplash);
+    /* 兜底：万一有资源一直卡着，也不能把人永远关在黑幕后面 */
+    setTimeout(startSplash, 6000);
 }
 
 function toggleLang() {
