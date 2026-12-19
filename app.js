@@ -31,6 +31,7 @@ const I18N = {
     'tile-on-gitee':  { en: 'On Gitee',  cn: 'Gitee' },
 
     /* 段落标题 */
+    'sec-news':      { en: 'News',              cn: '我的新闻' },
     'sec-latest':    { en: 'Latest Posts',     cn: '最新文章' },
     'sec-featured':  { en: 'Featured Projects', cn: '精选项目' },
     'sec-topics':    { en: 'Topics',            cn: '主题' },
@@ -38,6 +39,12 @@ const I18N = {
     'sec-oss':       { en: 'Open Source Projects', cn: '开源项目' },
     'sec-find-me':   { en: 'Find me on',         cn: '联系方式' },
     'sec-about':     { en: 'About Me',           cn: '关于我' },
+
+    /* 新闻动态 */
+    'news-post':         { en: 'New Post',     cn: '新文章' },
+    'news-project':      { en: 'New Project',  cn: '新项目' },
+    'news-all-posts':    { en: 'All posts →',  cn: '全部文章 →' },
+    'news-all-projects': { en: 'All projects →', cn: '全部项目 →' },
 
     /* 链接 */
     'view-all': { en: 'View all →', cn: '查看全部 →' },
@@ -953,6 +960,58 @@ function contactCardHTML() {
       </div>`;
 }
 
+/* -------- 新闻动态（首页） -------- */
+const HOME_NEWS_POSTS = 3;
+const HOME_NEWS_PROJECTS = 3;
+
+/* 最新文章（按日期）+ 最新项目（按加入顺序，追加在 PROJECTS 末尾的算最新）混排 */
+function homeNewsItems() {
+    const posts = sortedPosts().slice(0, HOME_NEWS_POSTS);
+    const projects = PROJECTS.slice(-HOME_NEWS_PROJECTS).reverse();
+    const items = [];
+    const max = Math.max(posts.length, projects.length);
+    for (let i = 0; i < max; i++) {
+        if (posts[i]) items.push({ kind: 'post', data: posts[i] });
+        if (projects[i]) items.push({ kind: 'project', data: projects[i] });
+    }
+    return items;
+}
+
+function renderNewsItem(item) {
+    if (item.kind === 'post') {
+        const p = item.data;
+        return `
+      <a class="news-item" href="#/post/${encodeURIComponent(p.slug)}">
+        <span class="news-type post" data-i18n="news-post">New Post</span>
+        <span class="news-title">${esc(p.title)}</span>
+        <time class="news-date">${esc(p.date)}</time>
+        <span class="news-arrow">→</span>
+      </a>`;
+    }
+    const p = item.data;
+    const isLocal = p.host === 'local';
+    const hostName = isLocal ? 'Local' : (p.host === 'gitee' ? 'Gitee' : 'GitHub');
+    return `
+      <a class="news-item" href="${p.url}"${isLocal ? '' : ' target="_blank" rel="noopener"'}>
+        <span class="news-type project" data-i18n="news-project">New Project</span>
+        <span class="news-title">${p.icon || '🚀'} ${esc(p.name)}</span>
+        <span class="news-date">${hostName}</span>
+        <span class="news-arrow">→</span>
+      </a>`;
+}
+
+function newsHTML() {
+    const items = homeNewsItems();
+    if (!items.length) return '';
+    return `
+      <div class="section-title">
+        <span data-i18n="sec-news">News</span>
+        ${POSTS.length ? `<a class="view-all" onclick="navigate('posts')" data-i18n="news-all-posts">All posts →</a>` : ''}
+        ${PROJECTS.length ? `<a class="view-all" onclick="navigate('projects')" data-i18n="news-all-projects">All projects →</a>` : ''}
+      </div>
+      <div class="news-list fade-in">${items.map(renderNewsItem).join('')}</div>`;
+}
+
 /* -------- 首页 -------- */
 const HOME_POST_LIMIT = 3; // 首页只放最新的几篇，全部在 Posts 页
 
@@ -991,6 +1050,8 @@ ${searchBoxHTML()}
     <div id="search-results" hidden></div>
 
     <div id="home-default">
+      ${newsHTML()}
+
       <div class="section-title"><span data-i18n="sec-latest">Latest Posts</span>${POSTS.length ? `<a class="view-all" onclick="navigate('posts')" data-i18n="view-all">View all →</a>` : ''}</div>
       <div class="post-list fade-in">${postsHTML}</div>
 
