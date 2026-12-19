@@ -2020,9 +2020,9 @@ function init() {
         .then(() => setLang(getLang()))
         .catch(() => setLang(getLang()));
 
-    /* 从开始加载算起：至少 1.5s 才退场，最晚 1.9s 开始退，3s 内收干净 */
-    const SPLASH_MIN = 1500;
-    const SPLASH_MAX = 1900;
+    /* 从开始加载算起：至少 2.2s 才退场（让 WELCOME 动画放完），最晚 2.6s 开始退，3.7s 内收干净 */
+    const SPLASH_MIN = 2200;
+    const SPLASH_MAX = 2600;
     const dismiss = () => {
         setTimeout(hideSplash, Math.max(0, SPLASH_MIN - performance.now()));
     };
