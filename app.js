@@ -210,7 +210,7 @@ function postsErrorHTML() {
 
 /* ============================================================
    3. 开源项目清单
-   ── 数据来源：GitHub API / Gitee API，抓取于 2026-10-14
+   ── 数据来源：GitHub API / Gitee API，抓取于 2026-12-19
    ── langs 里带 pct 的为仓库语言占比统计；不带 pct 的为仓库文件构成
 ============================================================ */
 /* 语言配色，取自 GitHub Linguist */
@@ -225,6 +225,8 @@ const LANG_COLORS = {
     Python: '#3572A5',
     Java: '#b07219',
     Markdown: '#083fa1',
+    GDScript: '#355570',
+    'C++': '#f34b7d',
 };
 
 const PROJECTS = [
@@ -255,7 +257,7 @@ const PROJECTS = [
             { name: 'TypeScript', pct: 6.4 },
             { name: 'HTML', pct: 1.6 },
         ],
-        stars: 2,
+        stars: 1,
     },
     {
         name: 'my-daw',
@@ -268,7 +270,7 @@ const PROJECTS = [
             { name: 'TypeScript', pct: 90.3 },
             { name: 'CSS', pct: 9.6 },
         ],
-        stars: 6,
+        stars: 1,
     },
     {
         name: 'CCHabit',
@@ -278,7 +280,7 @@ const PROJECTS = [
         host: 'github',
         featured: true,
         langs: [{ name: 'JavaScript', pct: 100 }],
-        stars: 4,
+        stars: 1,
     },
     {
         name: 'AI-Blog',
@@ -292,7 +294,7 @@ const PROJECTS = [
             { name: 'JavaScript', pct: 5.0 },
             { name: 'CSS', pct: 2.4 },
         ],
-        stars: 2,
+        stars: 0,
     },
     {
         name: 'flight-control-ground-station',
@@ -367,7 +369,7 @@ const PROJECTS = [
         icon: '🧑‍🎓',
         host: 'github',
         langs: [
-            { name: 'Java', pct: 63.9 },
+            { name: 'Java', pct: 63.8 },
             { name: 'Vue', pct: 31.8 },
             { name: 'JavaScript', pct: 4.1 },
             { name: 'HTML', pct: 0.2 },
@@ -376,13 +378,152 @@ const PROJECTS = [
     },
     {
         name: 'Ubuntu-Web-SSH-Local',
-        desc: 'A local web-page about shh to remote Ubuntu server',
+        desc: 'A local web-page about ssh to remote Ubuntu server',
         url: 'https://github.com/ComoYo-Yanke/Ubuntu-Web-SSH-Local',
         icon: '🖥️',
         host: 'github',
         langs: [
-            { name: 'HTML', pct: 71.8 },
-            { name: 'JavaScript', pct: 28.2 },
+            { name: 'HTML', pct: 81.5 },
+            { name: 'JavaScript', pct: 18.5 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'My-Blog',
+        desc: 'This very blog — a pure static personal site built with HTML, CSS and vanilla JavaScript, deployed on Cloudflare Pages.',
+        url: 'https://github.com/ComoYo-Yanke/My-Blog',
+        icon: '🌐',
+        host: 'github',
+        langs: [
+            { name: 'JavaScript', pct: 66.4 },
+            { name: 'HTML', pct: 23.4 },
+            { name: 'CSS', pct: 10.1 },
+        ],
+        stars: 1,
+    },
+    {
+        name: 'TankTown',
+        desc: '钢铁小镇 (Steel Town) — a Godot 4.5 tank battle game with armor penetration, track physics, destruction effects and rich graphics settings, built with GPT-6.3 Astra.',
+        url: 'https://github.com/ComoYo-Yanke/TankTown',
+        icon: '💥',
+        host: 'github',
+        langs: [
+            { name: 'GDScript', pct: 96.8 },
+            { name: 'Python', pct: 1.8 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'Moonpost',
+        desc: '月沉邮局 (Moonpost) — a Chinese narrative puzzle game made with Godot 4.5: sail a paper boat, collect ten letters and uncover a mother\'s story. 10 levels, 2 endings.',
+        url: 'https://github.com/ComoYo-Yanke/Moonpost',
+        icon: '🌙',
+        host: 'github',
+        langs: [{ name: 'GDScript', pct: 100 }],
+        stars: 0,
+    },
+    {
+        name: 'rustWarning_Godot',
+        desc: 'rustDemo — a learning-oriented real-time strategy prototype in Godot 4.5 with data-driven units, mod support, pathfinding, combat, economy and strategic enemy AI.',
+        url: 'https://github.com/ComoYo-Yanke/rustWarning_Godot',
+        icon: '⚔️',
+        host: 'github',
+        langs: [
+            { name: 'GDScript', pct: 90.2 },
+            { name: 'Python', pct: 9.8 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'Lnk-Jianghu',
+        desc: 'Ink Jianghu (墨江湖) — a third-person ink-wash action roguelite running on pure HTML + WebGL (Three.js), with no build step and playable offline.',
+        url: 'https://github.com/ComoYo-Yanke/Lnk-Jianghu',
+        icon: '🖌️',
+        host: 'github',
+        langs: [
+            { name: 'JavaScript', pct: 93.6 },
+            { name: 'CSS', pct: 5.2 },
+            { name: 'HTML', pct: 1.2 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'duanJinag',
+        desc: '断江 (Duanjiang) — a third-person ink-wash swordfight for the browser; choose a fighter and follow a killer across a snow-bound river in a single HTML file.',
+        url: 'https://github.com/ComoYo-Yanke/duanJinag',
+        icon: '🗡️',
+        host: 'github',
+        langs: [
+            { name: 'HTML', pct: 98.6 },
+            { name: 'JavaScript', pct: 1.4 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'STOMPLAB',
+        desc: 'A web audio guitar rig — a stompbox-style effects chain built with JavaScript and the Web Audio API.',
+        url: 'https://github.com/ComoYo-Yanke/STOMPLAB',
+        icon: '🎸',
+        host: 'github',
+        langs: [
+            { name: 'JavaScript', pct: 53.8 },
+            { name: 'CSS', pct: 36.3 },
+            { name: 'HTML', pct: 9.5 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'ai-practice-cube-player',
+        desc: '俄罗斯方块 AI · 遗传算法训练台 — evolve a Tetris-playing AI from scratch with a genetic algorithm, with live training visualization and fitness curves.',
+        url: 'https://github.com/ComoYo-Yanke/ai-practice-cube-player',
+        icon: '🧬',
+        host: 'github',
+        langs: [
+            { name: 'JavaScript', pct: 62.9 },
+            { name: 'HTML', pct: 37.1 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'PentestKit',
+        desc: 'A modular penetration-testing learning toolkit written with the pure Python standard library, for authorized testing and teaching — every module explains the why behind the code.',
+        url: 'https://github.com/ComoYo-Yanke/course_work_for_ai',
+        icon: '🛡️',
+        host: 'github',
+        langs: [{ name: 'Python', pct: 100 }],
+        stars: 0,
+    },
+    {
+        name: 'my_first_ai_agent',
+        desc: '贴身女仆 铃兰 — a local AI agent with a tool loop, web search and a FastAPI + single-file web chat UI.',
+        url: 'https://github.com/ComoYo-Yanke/my_first_ai_agent',
+        icon: '🤖',
+        host: 'github',
+        langs: [
+            { name: 'Python', pct: 69.1 },
+            { name: 'HTML', pct: 30.9 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'sky-take-out-new',
+        desc: '苍穹外卖 — a Spring Boot food-delivery course project rebuilt by hand in the AI era (sky-common / sky-pojo / sky-server).',
+        url: 'https://github.com/ComoYo-Yanke/sky-take-out-new',
+        icon: '🍜',
+        host: 'github',
+        langs: [{ name: 'Java', pct: 100 }],
+        stars: 0,
+    },
+    {
+        name: 'Mint-C',
+        desc: 'A web-based digit recognition tool: C++23 backend for CNN inference and training, Vue 3 frontend with dataset management, visual dashboard and real-time recognition.',
+        url: 'https://github.com/ComoYo-Yanke/Mint-C',
+        icon: '🔢',
+        host: 'github',
+        langs: [
+            { name: 'C++', pct: 50.0 },
+            { name: 'Vue', pct: 31.4 },
+            { name: 'JavaScript', pct: 16.6 },
         ],
         stars: 0,
     }

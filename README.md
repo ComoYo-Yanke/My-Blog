@@ -132,7 +132,7 @@ Add an entry to the `PROJECTS` array in `index.html`:
 
 **Colors are not set per project** — `LANG_COLORS` in `index.html` maps a language name to its GitHub Linguist color. Add new languages there.
 
-**Where the numbers come from**: the GitHub `/languages` endpoint and the Gitee repo API. Every entry in this repo was pulled on **2026-10-14**; refresh by hand as stars and languages drift.
+**Where the numbers come from**: the GitHub `/languages` endpoint and the Gitee repo API. Every entry in this repo was pulled on **2026-12-19**; refresh by hand as stars and languages drift.
 
 ### Edit Personal Info
 
@@ -337,7 +337,7 @@ node scripts/build-posts.mjs
 
 **颜色不用每个项目单独写**：`index.html` 里的 `LANG_COLORS` 负责按语言名查色（取自 GitHub Linguist），加新语言改那一处即可。
 
-**数据从哪来**：GitHub API 的 `/languages` 接口 + Gitee 仓库接口。本仓库的项目数据抓取于 **2026-10-14**，星标和语言变动后记得手动更新。
+**数据从哪来**：GitHub API 的 `/languages` 接口 + Gitee 仓库接口。本仓库的项目数据抓取于 **2026-12-19**，星标和语言变动后记得手动更新。
 
 ### 修改个人信息
 
