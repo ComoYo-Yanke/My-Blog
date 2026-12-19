@@ -134,10 +134,16 @@
         ::-webkit-scrollbar {
             width: 10px;
             height: 10px;
+            background: transparent;
         }
 
-        ::-webkit-scrollbar-track {
+        ::-webkit-scrollbar-track,
+        ::-webkit-scrollbar-track-piece {
             background: transparent;
+        }
+
+        ::-webkit-scrollbar-button {
+            display: none;
         }
 
         ::-webkit-scrollbar-thumb {
