@@ -217,7 +217,7 @@ function postsErrorHTML() {
 
 /* ============================================================
    3. 开源项目清单
-   ── 数据来源：GitHub API / Gitee API，抓取于 2026-12-19
+   ── 数据来源：GitHub API / Gitee API，抓取于 2026-12-26
    ── langs 里带 pct 的为仓库语言占比统计；不带 pct 的为仓库文件构成
 ============================================================ */
 /* 语言配色，取自 GitHub Linguist */
@@ -234,6 +234,9 @@ const LANG_COLORS = {
     Markdown: '#083fa1',
     GDScript: '#355570',
     'C++': '#f34b7d',
+    'C#': '#178600',
+    Go: '#00ADD8',
+    Shell: '#89e051',
 };
 
 const PROJECTS = [
@@ -532,6 +535,132 @@ const PROJECTS = [
             { name: 'Vue', pct: 31.4 },
             { name: 'JavaScript', pct: 16.6 },
         ],
+        stars: 0,
+    },
+    {
+        name: 'RainyNightGatehouse',
+        desc: '雨夜门房 (Rainy Night Gatehouse) — a Godot 4.5 text adventure: cover the night shift for Old Zhou on a stormy night, five windows, and the last bus out.',
+        url: 'https://github.com/ComoYo-Yanke/RainyNightGatehouse',
+        icon: '🌧️',
+        host: 'github',
+        langs: [
+            { name: 'GDScript', pct: 98.8 },
+            { name: 'Python', pct: 1.2 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'data-visualization-tool',
+        desc: 'A local desktop data visualization tool built with Electron and Chart.js — edit tables inline, import CSV / Excel, and chart line, bar, pie, donut and scatter views.',
+        url: 'https://github.com/ComoYo-Yanke/data-visualization-tool',
+        icon: '📊',
+        host: 'github',
+        langs: [
+            { name: 'HTML', pct: 83.8 },
+            { name: 'JavaScript', pct: 16.2 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'Harness',
+        desc: 'A personal AI workbench that runs in the browser: a Node.js local server, a React UI and SQLite for conversations, plugins and tool configs.',
+        url: 'https://github.com/ComoYo-Yanke/Harness',
+        icon: '🧰',
+        host: 'github',
+        langs: [
+            { name: 'JavaScript', pct: 78.6 },
+            { name: 'CSS', pct: 11.3 },
+            { name: 'HTML', pct: 9.9 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'TapHabit-2.0',
+        desc: 'TapHabit 2.0 — a habit-tracking app with a Go + SQLite backend and a native WeChat mini-program client.',
+        url: 'https://github.com/ComoYo-Yanke/TapHabit-2.0',
+        icon: '🎯',
+        host: 'github',
+        langs: [
+            { name: 'JavaScript', pct: 87.9 },
+            { name: 'Go', pct: 7.9 },
+            { name: 'CSS', pct: 2.4 },
+            { name: 'HTML', pct: 1.3 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'InkLink-Lite',
+        desc: 'Use an iPad + Apple Pencil as a wireless pen for Windows 11 — the lightweight version: one web page and one WebSocket, no WebRTC.',
+        url: 'https://github.com/ComoYo-Yanke/InkLink-Lite',
+        icon: '✏️',
+        host: 'github',
+        langs: [
+            { name: 'JavaScript', pct: 54.8 },
+            { name: 'HTML', pct: 44.3 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'InkLink',
+        desc: 'Turn an iPad + Apple Pencil into a wireless pressure-sensitive drawing tablet for Windows 11 (WebRTC + Windows Ink).',
+        url: 'https://github.com/ComoYo-Yanke/InkLink',
+        icon: '🖊️',
+        host: 'github',
+        langs: [
+            { name: 'HTML', pct: 59.7 },
+            { name: 'JavaScript', pct: 39.4 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'Personal-Portal',
+        desc: 'Personal Portal · NODE//OPS — a self-hosted personal console with file transfer, host performance overview, process inspection and user management, built with Spring Boot 3 + Vue 3 + MySQL.',
+        url: 'https://github.com/ComoYo-Yanke/Personal-Portal',
+        icon: '🔐',
+        host: 'github',
+        langs: [
+            { name: 'Vue', pct: 42.2 },
+            { name: 'Java', pct: 37.1 },
+            { name: 'Shell', pct: 13.0 },
+            { name: 'JavaScript', pct: 4.1 },
+            { name: 'CSS', pct: 3.4 },
+        ],
+        stars: 0,
+    },
+    {
+        name: 'aiCodeGame',
+        desc: 'A tiny Godot 4.5 arcade game: dodge the meteors falling from the sky to score, press R to restart after a hit.',
+        url: 'https://github.com/ComoYo-Yanke/aiCodeGame',
+        icon: '☄️',
+        host: 'github',
+        langs: [{ name: 'GDScript', pct: 100 }],
+        stars: 0,
+    },
+    {
+        name: 'GalgameDemo01',
+        desc: 'A fan visual-novel demo in Godot 4.5 (C#) with typewriter text, background switching and character expression sprites.',
+        url: 'https://github.com/ComoYo-Yanke/GalgameDemo01',
+        icon: '💬',
+        host: 'github',
+        langs: [{ name: 'C#', pct: 100 }],
+        stars: 0,
+    },
+    {
+        name: 'LittleManTest',
+        desc: 'Godot 4.5 (C#) practice project: a Player sprite that listens to keyboard and mouse input (placeholder implementation).',
+        url: 'https://github.com/ComoYo-Yanke/LittleManTest',
+        icon: '🕹️',
+        host: 'github',
+        langs: [{ name: 'C#', pct: 100 }],
+        stars: 0,
+    },
+    {
+        name: 'OutoMa',
+        desc: 'Godot 4.5 (C#) practice project: a top-down CharacterBody2D movement controller with adjustable move speed.',
+        url: 'https://github.com/ComoYo-Yanke/OutoMa',
+        icon: '🏃',
+        host: 'github',
+        langs: [{ name: 'C#', pct: 100 }],
         stars: 0,
     }
 ];
