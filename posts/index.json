@@ -1,5 +1,17 @@
 [
   {
+    "slug": "gpt-minecraft-survival-city",
+    "file": "gpt-minecraft-survival-city.md",
+    "title": "我让 GPT 玩我的 MC 生存服，半天之后它建出了一座城",
+    "date": "2026-12-26",
+    "tags": [
+      "AI",
+      "Minecraft",
+      "Commentary"
+    ],
+    "excerpt": "把生存服务器交给 GPT 之后，半天时间，出生点就从泥巴小屋变成了一座城——没开任何作弊，每一块方块都是老老实实挖出来、烧出来、放上去的。"
+  },
+  {
     "slug": "gpt-63-astra-vs-domestic-models",
     "file": "gpt-63-astra-vs-domestic-models.md",
     "title": "GPT-6.3 Astra的惊人表现和国模与之对比后恐怖差距",
