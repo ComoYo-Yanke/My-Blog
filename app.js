@@ -1340,6 +1340,7 @@ function renderAbout() {
           <li>Markdown: marked.js</li>
           <li>Themes: Light / Sepia / Dark, remembered via localStorage</li>
           <li>Translation: Google Translate widget (one-click)</li>
+          <li>Background art: <a href="https://opengameart.org/content/sunny-sky" target="_blank" rel="noopener">Sunny sky</a> by LisadiKaprio (CC-BY 4.0), <a href="https://opengameart.org/content/three-sky-backgrounds-day-sunsetsunrise-night" target="_blank" rel="noopener">Three Sky Backgrounds</a> by KokoroReflections (CC-BY 4.0), <a href="https://opengameart.org/content/background-nightsky" target="_blank" rel="noopener">Background Nightsky</a> by tigitalart (CC0) — via OpenGameArt</li>
         </ul>
 
         <h3><span data-i18n="about-contact">Contact</span></h3>${contactRowsHTML()}
@@ -1923,7 +1924,7 @@ function initCursorFx() {
 }
 
 /* ============================================================
-   11.5 等高线背景（Canvas）
+   11.5 二次元背景动效（Canvas）：飘落的樱花花瓣 + 闪烁星芒
    ============================================================ */
 function initParticles() {
     const canvas = document.getElementById('particles');
@@ -1931,132 +1932,167 @@ function initParticles() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    /* 减少动效偏好检查 */
+    /* 减少动效偏好：只留静止的背景插画，不画花瓣 */
     if (reducedMotion()) return;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let mouseX = -1000, mouseY = -1000;
-    let lines = [];
+    let mouseX = -9999, mouseY = -9999;
+    let petals = [];
+    let sparkles = [];
+    let palette = { petals: ['#ffb7c5', '#ffc9d8', '#f8a8c0'], sparkle: '#ffffff' };
+    let time = 0;
 
-    /* 画布尺寸适配 */
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    /* 配色从 CSS 变量读，跟着浅色 / 深色 / 护眼主题走 */
+    function readPalette() {
+        const cs = getComputedStyle(document.documentElement);
+        const pick = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+        palette = {
+            petals: [pick('--petal-1', '#ffb7c5'), pick('--petal-2', '#ffc9d8'), pick('--petal-3', '#f8a8c0')],
+            sparkle: pick('--sparkle', '#ffffff'),
+        };
+    }
+
+    function makePetal(initial) {
+        const size = rand(6, 15);
+        return {
+            x: rand(-60, width + 60),
+            y: initial ? rand(-40, height) : rand(-120, -20),
+            size,
+            rot: rand(0, Math.PI * 2),
+            spin: rand(-0.018, 0.018),
+            flip: rand(0, Math.PI * 2),
+            flipSpeed: rand(0.015, 0.045),
+            vy: rand(0.35, 1.15) * (size / 11),
+            vx: rand(-0.25, 0.45),
+            phase: rand(0, Math.PI * 2),
+            sway: rand(0.5, 1.4),
+            alpha: rand(0.42, 0.85),
+            color: Math.floor(rand(0, 3)),
+        };
+    }
+
+    function makeSparkle() {
+        return {
+            x: rand(0, width),
+            y: rand(0, height * 0.85),
+            size: rand(3.5, 9),
+            rot: rand(-0.3, 0.3),
+            phase: rand(0, Math.PI * 2),
+            speed: rand(0.012, 0.035),
+            alpha: rand(0.35, 0.9),
+            drift: rand(-0.12, 0.12),
+        };
+    }
+
     function resize() {
         width = window.innerWidth;
         height = window.innerHeight;
         canvas.width = width;
         canvas.height = height;
-        initLines();
+        const petalCount = Math.max(14, Math.min(34, Math.round(width / 42)));
+        const sparkleCount = Math.max(10, Math.min(26, Math.round(width / 72)));
+        petals = Array.from({ length: petalCount }, () => makePetal(true));
+        sparkles = Array.from({ length: sparkleCount }, () => makeSparkle());
     }
 
-    /* 初始化等高线 */
-    function initLines() {
-        lines = [];
-        const lineCount = Math.ceil(width / 12); /* 线的数量 */
-        const segmentHeight = 8; /* 每段的高度 */
-        const segments = Math.ceil(height / segmentHeight) + 2;
-
-        for (let i = 0; i < lineCount; i++) {
-            const baseX = i * 12 + Math.random() * 4;
-            const points = [];
-
-            for (let j = 0; j < segments; j++) {
-                /* 每条线有轻微的波浪效果 */
-                const waveOffset = Math.sin(j * 0.15 + i * 0.3) * 3;
-                points.push({
-                    x: baseX + waveOffset,
-                    y: j * segmentHeight,
-                    opacity: 0.25,
-                    targetOpacity: 0.25
-                });
-            }
-
-            lines.push({ points, baseX });
-        }
-    }
-
-    /* 鼠标移动时更新位置 */
     function onMouseMove(e) {
         mouseX = e.clientX;
         mouseY = e.clientY;
     }
 
-    /* 鼠标离开时重置 */
     function onMouseLeave() {
-        mouseX = -1000;
-        mouseY = -1000;
+        mouseX = -9999;
+        mouseY = -9999;
     }
 
-    /* 获取当前主题的光圈颜色 */
-    function getGlowColor() {
-        const style = getComputedStyle(document.documentElement);
-        const accent = style.getPropertyValue('--accent').trim();
-        return accent || '#6366f1';
+    /* 一片樱花花瓣：带缺口的泪滴形，根部颜色略深 */
+    function drawPetal(p) {
+        const s = p.size;
+        const col = palette.petals[p.color % palette.petals.length];
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        /* cos(flip) 模拟花瓣在空中翻面 */
+        ctx.scale(1, Math.cos(p.flip) * 0.72 + 0.28);
+        ctx.globalAlpha = p.alpha;
+        const grad = ctx.createLinearGradient(0, -s, 0, s);
+        grad.addColorStop(0, hexToRgba(col, 1));
+        grad.addColorStop(1, hexToRgba(col, 0.55));
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.bezierCurveTo(s * 0.95, -s * 0.55, s * 0.85, s * 0.55, s * 0.16, s);
+        ctx.quadraticCurveTo(0, s * 0.8, -s * 0.16, s);
+        ctx.bezierCurveTo(-s * 0.85, s * 0.55, -s * 0.95, -s * 0.55, 0, -s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
     }
 
-    /* 绘制循环 */
-    let time = 0;
+    /* 四角星芒：一闪一闪 */
+    function drawSparkle(sp) {
+        const pulse = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(sp.phase), 3);
+        const r = sp.size * pulse;
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(sp.rot);
+        ctx.globalAlpha = sp.alpha * pulse;
+        ctx.fillStyle = palette.sparkle;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.quadraticCurveTo(0, 0, 0, r);
+        ctx.quadraticCurveTo(0, 0, -r, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -r);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    let tick = 0;
     function draw() {
         ctx.clearRect(0, 0, width, height);
 
-        const glowColor = getGlowColor();
-        const mouseRadius = 180; /* 鼠标影响范围 */
-        const style = getComputedStyle(document.documentElement);
-        const gridColor = style.getPropertyValue('--grid').trim();
+        /* 每 ~1.5 秒重读一次配色，切主题后花瓣和星芒跟着换色 */
+        if (tick % 90 === 0) readPalette();
+        tick++;
+        time += 1;
 
-        time += 0.008; /* 动画速度 */
+        /* 星芒（在后层） */
+        for (const sp of sparkles) {
+            sp.phase += sp.speed;
+            sp.x += sp.drift;
+            if (sp.x < -20) sp.x = width + 20;
+            else if (sp.x > width + 20) sp.x = -20;
+            drawSparkle(sp);
+        }
 
-        for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-            const line = lines[lineIdx];
+        /* 花瓣（在前层） */
+        const pushR = 140;
+        for (const p of petals) {
+            p.phase += 0.012 + p.size * 0.0005;
+            p.x += p.vx + Math.sin(p.phase) * p.sway * 0.5;
+            p.y += p.vy;
+            p.rot += p.spin;
+            p.flip += p.flipSpeed;
 
-            /* 更新每个点的 x 坐标（波浪动画） */
-            for (let j = 0; j < line.points.length; j++) {
-                const p = line.points[j];
-                /* 波浪效果：随时间流动 */
-                const wave = Math.sin(j * 0.15 + time + lineIdx * 0.3) * 3;
-                p.x = line.baseX + wave;
+            /* 鼠标经过时花瓣被轻轻拨开 */
+            const dx = p.x - mouseX;
+            const dy = p.y - mouseY;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d < pushR && d > 0.01) {
+                const f = (1 - d / pushR) * 1.6;
+                p.x += (dx / d) * f;
+                p.y += (dy / d) * f * 0.6;
             }
 
-            /* 绘制线段 */
-            for (let i = 0; i < line.points.length - 1; i++) {
-                const p1 = line.points[i];
-                const p2 = line.points[i + 1];
+            if (p.y > height + 40) Object.assign(p, makePetal(false));
+            if (p.x < -90) p.x = width + 70;
+            else if (p.x > width + 90) p.x = -70;
 
-                /* 计算这两个点的鼠标影响 */
-                const dx1 = p1.x - mouseX;
-                const dy1 = p1.y - mouseY;
-                const dist1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
-                const factor1 = dist1 < mouseRadius ? 1 - dist1 / mouseRadius : 0;
-
-                const dx2 = p2.x - mouseX;
-                const dy2 = p2.y - mouseY;
-                const dist2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-                const factor2 = dist2 < mouseRadius ? 1 - dist2 / mouseRadius : 0;
-
-                const avgFactor = (factor1 + factor2) / 2;
-
-                /* 平滑过渡透明度 */
-                const targetOpacity = 0.25 + avgFactor * 0.55;
-                p1.opacity += (targetOpacity - p1.opacity) * 0.15;
-
-                /* 绘制这一段 */
-                ctx.beginPath();
-                ctx.moveTo(p1.x, p1.y);
-                ctx.lineTo(p2.x, p2.y);
-
-                if (avgFactor > 0.05) {
-                    /* 鼠标附近使用光圈颜色 */
-                    ctx.strokeStyle = hexToRgba(glowColor, p1.opacity);
-                    ctx.lineWidth = 0.5 + avgFactor * 0.8;
-                } else {
-                    /* 普通线段使用主题色 */
-                    ctx.strokeStyle = gridColor.startsWith('rgba')
-                        ? gridColor.replace(/[\d.]+\)$/, p1.opacity + ')')
-                        : `rgba(100, 100, 100, ${p1.opacity})`;
-                    ctx.lineWidth = 0.5;
-                }
-
-                ctx.stroke();
-            }
+            drawPetal(p);
         }
 
         requestAnimationFrame(draw);
@@ -2064,18 +2100,16 @@ function initParticles() {
 
     /* HEX 转 RGBA */
     function hexToRgba(hex, alpha) {
-        hex = hex.replace('#', '');
-        if (hex.length === 3) {
-            hex = hex.split('').map(c => c + c).join('');
-        }
+        hex = hex.trim().replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
         const r = parseInt(hex.substring(0, 2), 16);
         const g = parseInt(hex.substring(2, 4), 16);
         const b = parseInt(hex.substring(4, 6), 16);
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    /* 初始化 */
     resize();
+    readPalette();
     window.addEventListener('resize', resize);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseleave', onMouseLeave);
