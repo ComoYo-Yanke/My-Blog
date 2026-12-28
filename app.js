@@ -56,8 +56,8 @@ const I18N = {
     'post-not-found':{ en: '😕 Post not found',       cn: '😕 文章未找到' },
     'back-home':     { en: 'Back to home',            cn: '返回首页' },
     'back-list':     { en: '← Back to list',          cn: '← 返回列表' },
-    'post-prev':     { en: 'Previous',                cn: '上一篇' },
-    'post-next':     { en: 'Next',                    cn: '下一篇' },
+    'post-prev':     { en: 'Older',                   cn: '旧文' },
+    'post-next':     { en: 'Newer',                   cn: '新文' },
     'load-fail':     { en: '😕 Failed to load post',  cn: '😕 文章加载失败' },
 
     /* 侧栏 */
