@@ -2326,7 +2326,7 @@
             }
         }
 
-        /* ===================== 原子鼠标指针 ===================== */
+        /* ===================== 星芒鼠标指针 ===================== */
         .atom {
             position: fixed;
             left: 0;
@@ -2352,7 +2352,7 @@
         }
 
         .atom.hot .atom-inner {
-            transform: scale(1.32);
+            transform: scale(1.36) rotate(20deg);
         }
 
         .atom svg {
@@ -2362,25 +2362,74 @@
             overflow: visible;
         }
 
-        .atom-orbit {
+        .star-ring {
             fill: none;
-            stroke: color-mix(in srgb, var(--accent) 42%, transparent);
+            stroke: color-mix(in srgb, var(--accent) 55%, transparent);
             stroke-width: 1;
+            stroke-dasharray: 3 4;
+            transform-origin: 22px 22px;
+            animation: spin 7s linear infinite;
         }
 
-        .atom-nucleus {
-            fill: var(--accent);
+        .star-halo {
+            fill: color-mix(in srgb, var(--petal-1) 40%, transparent);
         }
 
-        .atom-nucleus-halo {
-            fill: color-mix(in srgb, var(--accent) 22%, transparent);
+        .star-main {
+            fill: var(--sakura-deep);
+            filter: drop-shadow(0 0 5px color-mix(in srgb, var(--petal-1) 80%, transparent));
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: cursorStar 1.5s ease-in-out infinite alternate;
         }
 
-        .atom-electron {
-            fill: var(--accent-2);
+        .star-core {
+            fill: #fff;
         }
 
-        /* 没有原子指针时才用系统光标；触屏/减少动效会自动回退 */
+        .star-mini {
+            fill: var(--petal-2);
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: cursorStar 1.5s ease-in-out .35s infinite alternate;
+        }
+
+        @keyframes cursorStar {
+            from {
+                transform: scale(.84) rotate(0deg);
+            }
+
+            to {
+                transform: scale(1.08) rotate(35deg);
+            }
+        }
+
+        /* 鼠标划过时飘出的小花瓣 */
+        .cursor-petal {
+            position: fixed;
+            width: calc(10px * var(--s, 1));
+            height: calc(8px * var(--s, 1));
+            border-radius: 70% 0 70% 0;
+            background: linear-gradient(135deg, var(--petal-1), var(--petal-3));
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0;
+            animation: cursorPetal .85s ease-out forwards;
+        }
+
+        @keyframes cursorPetal {
+            0% {
+                opacity: .95;
+                transform: translate(-50%, -50%) rotate(0deg) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 18px))) rotate(var(--rot, 90deg)) scale(.65);
+            }
+        }
+
+        /* 没有自定义指针时才用系统光标；触屏/减少动效会自动回退 */
         .atom-cursor-on,
         .atom-cursor-on * {
             cursor: none;
@@ -2393,8 +2442,12 @@
 
         /* ===================== 启动黑色遮罩 ===================== */
         /* 资源加载完之前罩住全屏（滚动条也隐藏掉），加载完由 JS 淡出后才开始开屏动画 */
-        html.booting {
+        html.booting,
+        html.splashing {
             overflow: hidden;
+        }
+
+        html.booting {
             /* 脚本一直没跑起来时 3s 后自动解锁滚动，不能把页面锁死 */
             animation: bootUnlock .01s linear 3s forwards;
         }
@@ -2609,55 +2662,6 @@
             inset: 0;
             pointer-events: none;
             overflow: hidden;
-        }
-
-        /* 上下遮幅：入场时合上，退场时打开 */
-        .fx-letterbox {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: clamp(26px, 7vh, 64px);
-            background: linear-gradient(180deg,
-                    color-mix(in srgb, var(--bg) 45%, #000),
-                    color-mix(in srgb, var(--bg) 72%, #000));
-            z-index: 3;
-            animation-duration: .9s;
-            animation-timing-function: cubic-bezier(.16, 1, .3, 1);
-            animation-fill-mode: both;
-        }
-
-        .fx-letterbox.top {
-            top: 0;
-            box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 35%, transparent), 0 12px 30px rgba(0, 0, 0, .35);
-            animation-name: fxBarTop;
-            animation-delay: .05s;
-        }
-
-        .fx-letterbox.bottom {
-            bottom: 0;
-            box-shadow: 0 -1px 0 color-mix(in srgb, var(--accent) 35%, transparent), 0 -12px 30px rgba(0, 0, 0, .35);
-            animation-name: fxBarBottom;
-            animation-delay: .05s;
-        }
-
-        @keyframes fxBarTop {
-            from {
-                transform: translateY(-100%);
-            }
-
-            to {
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fxBarBottom {
-            from {
-                transform: translateY(100%);
-            }
-
-            to {
-                transform: translateY(0);
-            }
         }
 
         /* 斜向扫光 */
@@ -3022,20 +3026,7 @@
             }
         }
 
-        /* 退场：上下遮幅向两边打开，内容放大虚化淡出 */
-        .splash.done .fx-letterbox {
-            animation: none;
-            transition: transform .75s cubic-bezier(.16, 1, .3, 1);
-        }
-
-        .splash.done .fx-letterbox.top {
-            transform: translateY(-101%);
-        }
-
-        .splash.done .fx-letterbox.bottom {
-            transform: translateY(101%);
-        }
-
+        /* 退场：内容放大虚化淡出 */
         .splash.done .splash-inner {
             opacity: 0;
             transform: translateY(-14px) scale(1.04);
@@ -3246,7 +3237,6 @@
                 animation: none;
             }
 
-            .fx-letterbox,
             .fx-beam,
             .fx-flare,
             .fx-ring,
@@ -3271,10 +3261,6 @@
 
             .fx-star {
                 opacity: .6;
-            }
-
-            .fx-letterbox {
-                display: none;
             }
 
             .w-letter {
@@ -3507,8 +3493,6 @@
             <span class="fx-star" style="--x:22%;--y:46%;--s:.6;--d:.7s"></span>
             <span class="fx-star" style="--x:76%;--y:44%;--s:.65;--d:.3s"></span>
 
-            <div class="fx-letterbox top"></div>
-            <div class="fx-letterbox bottom"></div>
             <div class="fx-flash"></div>
         </div>
         <div class="splash-inner">
@@ -3554,33 +3538,17 @@
     <!-- 跟着鼠标走的两层背景光效 -->
     <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 
-    <!-- 原子鼠标：原子核 + 三颗绕转的电子 -->
+    <!-- 星芒鼠标：发光四角星 + 旋转虚线环 + 小星点 -->
     <div class="atom" id="atom" aria-hidden="true">
         <div class="atom-inner">
             <svg viewBox="0 0 44 44">
-                <circle class="atom-nucleus-halo" cx="22" cy="22" r="6.5" />
-                <circle class="atom-nucleus" cx="22" cy="22" r="2.6" />
-                <g transform="rotate(0 22 22)">
-                    <ellipse class="atom-orbit" cx="22" cy="22" rx="17.5" ry="7" />
-                    <circle class="atom-electron" r="2">
-                        <animateMotion dur="2.6s" repeatCount="indefinite"
-                            path="M4.5 22a17.5 7 0 1 0 35 0a17.5 7 0 1 0 -35 0" />
-                    </circle>
-                </g>
-                <g transform="rotate(60 22 22)">
-                    <ellipse class="atom-orbit" cx="22" cy="22" rx="17.5" ry="7" />
-                    <circle class="atom-electron" r="2">
-                        <animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"
-                            path="M4.5 22a17.5 7 0 1 0 35 0a17.5 7 0 1 0 -35 0" />
-                    </circle>
-                </g>
-                <g transform="rotate(120 22 22)">
-                    <ellipse class="atom-orbit" cx="22" cy="22" rx="17.5" ry="7" />
-                    <circle class="atom-electron" r="2">
-                        <animateMotion dur="3.1s" repeatCount="indefinite"
-                            path="M4.5 22a17.5 7 0 1 0 35 0a17.5 7 0 1 0 -35 0" />
-                    </circle>
-                </g>
+                <circle class="star-halo" cx="22" cy="22" r="9.5" />
+                <circle class="star-ring" cx="22" cy="22" r="15.5" />
+                <path class="star-main"
+                    d="M22 7 C 23.4 16.4 27.6 20.6 37 22 C 27.6 23.4 23.4 27.6 22 37 C 20.6 27.6 16.4 23.4 7 22 C 16.4 20.6 20.6 16.4 22 7 Z" />
+                <circle class="star-core" cx="22" cy="22" r="2.2" />
+                <path class="star-mini"
+                    d="M34 4 C 34.6 7.6 36.4 9.4 40 10 C 36.4 10.6 34.6 12.4 34 16 C 33.4 12.4 31.6 10.6 28 10 C 31.6 9.4 33.4 7.6 34 4 Z" />
             </svg>
         </div>
     </div>

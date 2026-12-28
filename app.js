@@ -2127,8 +2127,9 @@ function initAtomCursor() {
 
     const HOT = 'a,button,[onclick],.stat,.post-card,.project-card,.back-btn,.view-all,.theme-btn';
     let shown = false;
+    let lastPetal = 0;
 
-    /* 原生指针只在原子指针生效后才藏起来 */
+    /* 原生指针只在星芒指针生效后才藏起来 */
     document.documentElement.classList.add('atom-cursor-on');
 
     window.addEventListener('pointermove', e => {
@@ -2137,6 +2138,13 @@ function initAtomCursor() {
         const t = e.target;
         const hot = !!(t && t.closest && t.closest(HOT));
         atom.classList.toggle('hot', hot);
+
+        /* 划得快一点，身后飘几片小花瓣 */
+        const now = performance.now();
+        if (now - lastPetal > 85) {
+            lastPetal = now;
+            dropCursorPetal(e.clientX, e.clientY);
+        }
     }, { passive: true });
 
     window.addEventListener('pointerleave', () => {
@@ -2147,6 +2155,20 @@ function initAtomCursor() {
         shown = true;
         atom.classList.add('on');
     });
+}
+
+/* 鼠标划过时留下一片很快淡出的花瓣 */
+function dropCursorPetal(x, y) {
+    const el = document.createElement('span');
+    el.className = 'cursor-petal';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.setProperty('--dx', (Math.random() * 28 - 14).toFixed(1) + 'px');
+    el.style.setProperty('--dy', (18 + Math.random() * 22).toFixed(1) + 'px');
+    el.style.setProperty('--rot', Math.round(Math.random() * 180 - 90) + 'deg');
+    el.style.setProperty('--s', (0.6 + Math.random() * 0.55).toFixed(2));
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
 }
 
 function revealPage() {
@@ -2168,6 +2190,7 @@ function hideSplash() {
         revealPage(); /* 遮罩开始退的同一刻，后面的内容从四面八方聚过来 */
         setTimeout(() => {
             if (splash.parentNode) splash.parentNode.removeChild(splash);
+            document.documentElement.classList.remove('splashing'); /* 开屏彻底退场后再恢复滚动 */
         }, quiet ? 20 : 850);
     }, quiet ? 0 : 240);
 }
@@ -2228,7 +2251,9 @@ function init() {
         const mask = document.getElementById('boot-mask');
         if (splash) splash.classList.add('play');
         if (mask) mask.classList.add('gone');
-        /* 遮罩淡出结束后再移除它并恢复滚动 / 滚动条 */
+        /* 开屏期间锁住滚动，右侧不会冒出滚动条（等 hideSplash 退场后再解开） */
+        document.documentElement.classList.add('splashing');
+        /* 黑幕淡出结束后移除它（滚动仍由 html.splashing 锁着，直到开屏退场） */
         setTimeout(() => {
             if (mask && mask.parentNode) mask.parentNode.removeChild(mask);
             document.documentElement.classList.remove('booting');
