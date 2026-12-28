@@ -2326,14 +2326,15 @@
             }
         }
 
-        /* ===================== 星芒鼠标指针 ===================== */
+        /* ===================== 白色三角鼠标指针 ===================== */
         .atom {
             position: fixed;
             left: 0;
             top: 0;
-            width: 44px;
-            height: 44px;
-            margin: -22px 0 0 -22px;
+            width: 32px;
+            height: 32px;
+            /* 三角形的尖角在 (5,5)，让尖角对准鼠标热点 */
+            margin: -5px 0 0 -5px;
             pointer-events: none;
             z-index: 9999;
             opacity: 0;
@@ -2348,11 +2349,11 @@
         .atom-inner {
             width: 100%;
             height: 100%;
-            transition: transform .22s cubic-bezier(.34, 1.4, .64, 1);
+            transition: transform .18s cubic-bezier(.34, 1.4, .64, 1);
         }
 
         .atom.hot .atom-inner {
-            transform: scale(1.36) rotate(20deg);
+            transform: scale(1.2);
         }
 
         .atom svg {
@@ -2362,71 +2363,12 @@
             overflow: visible;
         }
 
-        .star-ring {
-            fill: none;
-            stroke: color-mix(in srgb, var(--accent) 55%, transparent);
-            stroke-width: 1;
-            stroke-dasharray: 3 4;
-            transform-origin: 22px 22px;
-            animation: spin 7s linear infinite;
-        }
-
-        .star-halo {
-            fill: color-mix(in srgb, var(--petal-1) 40%, transparent);
-        }
-
-        .star-main {
-            fill: var(--sakura-deep);
-            filter: drop-shadow(0 0 5px color-mix(in srgb, var(--petal-1) 80%, transparent));
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: cursorStar 1.5s ease-in-out infinite alternate;
-        }
-
-        .star-core {
+        .cursor-arrow {
             fill: #fff;
-        }
-
-        .star-mini {
-            fill: var(--petal-2);
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: cursorStar 1.5s ease-in-out .35s infinite alternate;
-        }
-
-        @keyframes cursorStar {
-            from {
-                transform: scale(.84) rotate(0deg);
-            }
-
-            to {
-                transform: scale(1.08) rotate(35deg);
-            }
-        }
-
-        /* 鼠标划过时飘出的小花瓣 */
-        .cursor-petal {
-            position: fixed;
-            width: calc(10px * var(--s, 1));
-            height: calc(8px * var(--s, 1));
-            border-radius: 70% 0 70% 0;
-            background: linear-gradient(135deg, var(--petal-1), var(--petal-3));
-            pointer-events: none;
-            z-index: 9998;
-            opacity: 0;
-            animation: cursorPetal .85s ease-out forwards;
-        }
-
-        @keyframes cursorPetal {
-            0% {
-                opacity: .95;
-                transform: translate(-50%, -50%) rotate(0deg) scale(1);
-            }
-
-            100% {
-                opacity: 0;
-                transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 18px))) rotate(var(--rot, 90deg)) scale(.65);
-            }
+            stroke: rgba(15, 23, 42, .55);
+            stroke-width: 1.4;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
         }
 
         /* 没有自定义指针时才用系统光标；触屏/减少动效会自动回退 */
@@ -3538,17 +3480,11 @@
     <!-- 跟着鼠标走的两层背景光效 -->
     <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 
-    <!-- 星芒鼠标：发光四角星 + 旋转虚线环 + 小星点 -->
+    <!-- 鼠标指针：圆角白色等腰三角形，斜向像普通光标 -->
     <div class="atom" id="atom" aria-hidden="true">
         <div class="atom-inner">
-            <svg viewBox="0 0 44 44">
-                <circle class="star-halo" cx="22" cy="22" r="9.5" />
-                <circle class="star-ring" cx="22" cy="22" r="15.5" />
-                <path class="star-main"
-                    d="M22 7 C 23.4 16.4 27.6 20.6 37 22 C 27.6 23.4 23.4 27.6 22 37 C 20.6 27.6 16.4 23.4 7 22 C 16.4 20.6 20.6 16.4 22 7 Z" />
-                <circle class="star-core" cx="22" cy="22" r="2.2" />
-                <path class="star-mini"
-                    d="M34 4 C 34.6 7.6 36.4 9.4 40 10 C 36.4 10.6 34.6 12.4 34 16 C 33.4 12.4 31.6 10.6 28 10 C 31.6 9.4 33.4 7.6 34 4 Z" />
+            <svg viewBox="0 0 32 32">
+                <path class="cursor-arrow" d="M5 5 L26 15 L15 26 Z" />
             </svg>
         </div>
     </div>

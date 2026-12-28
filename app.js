@@ -2127,9 +2127,8 @@ function initAtomCursor() {
 
     const HOT = 'a,button,[onclick],.stat,.post-card,.project-card,.back-btn,.view-all,.theme-btn';
     let shown = false;
-    let lastPetal = 0;
 
-    /* 原生指针只在星芒指针生效后才藏起来 */
+    /* 原生指针只在自定义指针生效后才藏起来 */
     document.documentElement.classList.add('atom-cursor-on');
 
     window.addEventListener('pointermove', e => {
@@ -2138,13 +2137,6 @@ function initAtomCursor() {
         const t = e.target;
         const hot = !!(t && t.closest && t.closest(HOT));
         atom.classList.toggle('hot', hot);
-
-        /* 划得快一点，身后飘几片小花瓣 */
-        const now = performance.now();
-        if (now - lastPetal > 85) {
-            lastPetal = now;
-            dropCursorPetal(e.clientX, e.clientY);
-        }
     }, { passive: true });
 
     window.addEventListener('pointerleave', () => {
@@ -2155,20 +2147,6 @@ function initAtomCursor() {
         shown = true;
         atom.classList.add('on');
     });
-}
-
-/* 鼠标划过时留下一片很快淡出的花瓣 */
-function dropCursorPetal(x, y) {
-    const el = document.createElement('span');
-    el.className = 'cursor-petal';
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.setProperty('--dx', (Math.random() * 28 - 14).toFixed(1) + 'px');
-    el.style.setProperty('--dy', (18 + Math.random() * 22).toFixed(1) + 'px');
-    el.style.setProperty('--rot', Math.round(Math.random() * 180 - 90) + 'deg');
-    el.style.setProperty('--s', (0.6 + Math.random() * 0.55).toFixed(2));
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 900);
 }
 
 function revealPage() {
