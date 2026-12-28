@@ -1341,6 +1341,7 @@ function renderAbout() {
           <li>Themes: Light / Sepia / Dark, remembered via localStorage</li>
           <li>Translation: Google Translate widget (one-click)</li>
           <li>Background art: <a href="https://opengameart.org/content/sunny-sky" target="_blank" rel="noopener">Sunny sky</a> by LisadiKaprio (CC-BY 4.0), <a href="https://opengameart.org/content/three-sky-backgrounds-day-sunsetsunrise-night" target="_blank" rel="noopener">Three Sky Backgrounds</a> by KokoroReflections (CC-BY 4.0), <a href="https://opengameart.org/content/background-nightsky" target="_blank" rel="noopener">Background Nightsky</a> by tigitalart (CC0) — via OpenGameArt</li>
+          <li>Splash icons: <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a> (CC-BY 4.0)</li>
         </ul>
 
         <h3><span data-i18n="about-contact">Contact</span></h3>${contactRowsHTML()}
