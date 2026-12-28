@@ -56,6 +56,8 @@ const I18N = {
     'post-not-found':{ en: '😕 Post not found',       cn: '😕 文章未找到' },
     'back-home':     { en: 'Back to home',            cn: '返回首页' },
     'back-list':     { en: '← Back to list',          cn: '← 返回列表' },
+    'post-prev':     { en: 'Previous',                cn: '上一篇' },
+    'post-next':     { en: 'Next',                    cn: '下一篇' },
     'load-fail':     { en: '😕 Failed to load post',  cn: '😕 文章加载失败' },
 
     /* 侧栏 */
@@ -1337,6 +1339,26 @@ function renderAbout() {
 }
 
 /* -------- 文章详情 -------- */
+/* 文末的上一篇 / 下一篇。清单按日期倒序排：上一篇 = 更早发布的（下标 +1），下一篇 = 更新的（下标 -1） */
+function postNavHTML(meta) {
+    const idx = POSTS.findIndex(p => p.file === meta.file || p.slug === meta.slug);
+    if (idx === -1) return '';
+    const older = POSTS[idx + 1];
+    const newer = POSTS[idx - 1];
+    const btn = (p, dir) => {
+        if (!p) return `<span class="post-nav-spacer" aria-hidden="true"></span>`;
+        const isPrev = dir === 'prev';
+        const arrows = isPrev
+            ? `<span class="post-nav-arrow" aria-hidden="true">←</span><span data-i18n="post-prev">Previous</span>`
+            : `<span data-i18n="post-next">Next</span><span class="post-nav-arrow" aria-hidden="true">→</span>`;
+        return `<a class="post-nav-btn ${dir}" href="#/post/${encodeURIComponent(p.slug)}">
+          <span class="post-nav-dir">${arrows}</span>
+          <span class="post-nav-title">${esc(p.title)}</span>
+        </a>`;
+    };
+    return `<nav class="post-nav" aria-label="Post navigation">${btn(older, 'prev')}${btn(newer, 'next')}</nav>`;
+}
+
 async function renderPost(slug, seq) {
     setActiveNav('posts'); // 文章详情属于 Posts 这一支，导航保持高亮
     const meta = POSTS.find(p => p.slug === slug);
@@ -1366,6 +1388,7 @@ async function renderPost(slug, seq) {
       <div class="article-content" id="post-body">
         <div class="loading"><div class="spinner"></div>Loading...</div>
       </div>
+      ${postNavHTML(meta)}
     </article>
   `;
     window.scrollTo(0, 0);
