@@ -611,6 +611,22 @@
             box-shadow: 0 0 8px var(--success);
         }
 
+        .profile-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .78em;
+            color: var(--text-soft);
+            margin: -3px 0 11px;
+        }
+
+        .profile-location svg {
+            width: 14px;
+            height: 14px;
+            color: var(--text-mute);
+            flex-shrink: 0;
+        }
+
         .stat-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -1496,6 +1512,7 @@
 
         /* ===================== 关于 / 联系 ===================== */
         .about-card {
+            position: relative;
             padding: 26px 28px;
             background: var(--glass);
             -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
@@ -1508,8 +1525,19 @@
 
         .about-card h2 {
             margin-bottom: 14px;
+            padding-right: 42px;
             font-size: 1.28em;
             letter-spacing: -.015em;
+        }
+
+        .about-flag {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 4px 10px -4px rgba(0, 0, 0, .35);
         }
 
         .about-card h3 {
@@ -3249,6 +3277,13 @@
                 </div>
                 <p class="profile-bio" id="sidebar-bio" data-i18n="hero-bio">A place to record learning, thoughts and life.</p>
                 <div class="status"><span class="dot"></span><span data-i18n="sidebar-status">Building things on the web</span></div>
+                <div class="profile-location">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z" />
+                        <circle cx="12" cy="10.5" r="2.3" />
+                    </svg>
+                    <span>China</span>
+                </div>
 
                 <div class="stat-row">
                     <a class="stat" onclick="navigate('posts')"><b id="stat-posts">—</b><span data-i18n="tile-posts">Posts</span></a>
