@@ -58,6 +58,7 @@ const I18N = {
     'back-list':     { en: '← Back to list',          cn: '← 返回列表' },
     'post-prev':     { en: 'Older',                   cn: '旧文' },
     'post-next':     { en: 'Newer',                   cn: '新文' },
+    'post-nav':      { en: 'Post navigation',         cn: '文章导航' },
     'load-fail':     { en: '😕 Failed to load post',  cn: '😕 文章加载失败' },
 
     /* 侧栏 */
@@ -71,6 +72,7 @@ const I18N = {
                          cn: '本博客使用纯 HTML + CSS + JavaScript 构建，托管于 Cloudflare Pages。' },
     'about-tech':     { en: 'Tech Stack',   cn: '技术栈' },
     'about-contact':  { en: 'Contact',      cn: '联系方式' },
+    'about-flag':     { en: 'China',        cn: '中国' },
 
     /* 页脚 */
     'footer': { en: 'Powered by', cn: '由' },
@@ -153,11 +155,21 @@ function setLang(lang) {
         if (t) b.title = t[lang] || t.en;
     });
 
+    /* aria-label 也要跟着语言走（文末导航、国旗等） */
+    document.querySelectorAll('[data-i18n-label]').forEach(el => {
+        const dict = I18N[el.getAttribute('data-i18n-label')];
+        if (dict) el.setAttribute('aria-label', dict[lang] || dict.en);
+    });
+
     /* 更新页面 title */
     const curHash = location.hash.replace('#/', '') || 'home';
-    const titleMap = { home: '', posts: I18N['nav-posts'][lang], projects: I18N['nav-projects'][lang], about: I18N['nav-about'][lang] };
-    const prefix = titleMap[curHash] || '';
-    document.title = prefix ? prefix + ' - ' + SITE.name : SITE.name + "'s Blog";
+    if (curHash.startsWith('post/') && currentPostTitle) {
+        document.title = currentPostTitle + ' - ' + SITE.name;
+    } else {
+        const titleMap = { home: '', posts: I18N['nav-posts'][lang], projects: I18N['nav-projects'][lang], about: I18N['nav-about'][lang] };
+        const prefix = titleMap[curHash] || '';
+        document.title = prefix ? prefix + ' - ' + SITE.name : SITE.name + "'s Blog";
+    }
 }
 
 /* ============================================================
@@ -793,11 +805,11 @@ function socialButtons() {
 
 /* -------- 首页 -------- */
 /* -------- 文章卡片（首页 / 文章页共用） -------- */
-/* hl 只在搜索结果里传进来（负责转义 + 高亮）；平时走原样插值，行为不变。
+/* hl 只在搜索结果里传进来（负责转义 + 高亮）；平时用 esc 转义。
    用 typeof 判断而不是真值判断：.map(renderPostCard) 会把下标当成第二个参数传进来。 */
 function renderPostCard(p, hl) {
-    const T = (field, s) => (typeof hl === 'function' ? hl(field, s) : s);
-    const tags = (p.tags || []).map(tag => `<span class="tag">${tag}</span>`).join('');
+    const T = (field, s) => (typeof hl === 'function' ? hl(field, s) : esc(s));
+    const tags = (p.tags || []).map(tag => `<span class="tag">${esc(tag)}</span>`).join('');
     return `
     <a class="post-card" onclick="navigate('post/${encodeURIComponent(p.slug)}')">
       <div class="pc-main">
@@ -1310,7 +1322,7 @@ function renderAbout() {
     <div class="fade-in">
       <div class="section-title"><span data-i18n="sec-about">About Me</span></div>
       <div class="about-card">
-        <svg class="about-flag" viewBox="0 0 30 20" role="img" aria-label="China">
+        <svg class="about-flag" viewBox="0 0 30 20" role="img" data-i18n-label="about-flag" aria-label="China">
           <rect width="30" height="20" fill="#ee1c25" />
           <polygon fill="#ffde00" points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07" />
           <polygon fill="#ffde00" points="10.39,1.08 10.33,1.80 11.00,2.09 10.29,2.25 10.22,2.97 9.85,2.35 9.14,2.51 9.62,1.97 9.25,1.34 9.91,1.63" />
@@ -1339,24 +1351,29 @@ function renderAbout() {
 }
 
 /* -------- 文章详情 -------- */
-/* 文末的上一篇 / 下一篇。清单按日期倒序排：上一篇 = 更早发布的（下标 +1），下一篇 = 更新的（下标 -1） */
+/* 当前文章标题，setLang 刷新页面 title 时用（避免被写回默认站点标题） */
+let currentPostTitle = '';
+
+/* 文末的上一篇 / 下一篇。按日期倒序排：上一篇 = 更早发布的（下标 +1），下一篇 = 更新的（下标 -1） */
 function postNavHTML(meta) {
-    const idx = POSTS.findIndex(p => p.file === meta.file || p.slug === meta.slug);
+    const list = sortedPosts();
+    const idx = list.findIndex(p => p.slug === meta.slug);
     if (idx === -1) return '';
-    const older = POSTS[idx + 1];
-    const newer = POSTS[idx - 1];
+    const older = list[idx + 1];
+    const newer = list[idx - 1];
+    if (!older && !newer) return '';
     const btn = (p, dir) => {
         if (!p) return `<span class="post-nav-spacer" aria-hidden="true"></span>`;
         const isPrev = dir === 'prev';
         const arrows = isPrev
-            ? `<span class="post-nav-arrow" aria-hidden="true">←</span><span data-i18n="post-prev">Previous</span>`
-            : `<span data-i18n="post-next">Next</span><span class="post-nav-arrow" aria-hidden="true">→</span>`;
+            ? `<span class="post-nav-arrow" aria-hidden="true">←</span><span data-i18n="post-prev">Older</span>`
+            : `<span data-i18n="post-next">Newer</span><span class="post-nav-arrow" aria-hidden="true">→</span>`;
         return `<a class="post-nav-btn ${dir}" href="#/post/${encodeURIComponent(p.slug)}">
           <span class="post-nav-dir">${arrows}</span>
           <span class="post-nav-title">${esc(p.title)}</span>
         </a>`;
     };
-    return `<nav class="post-nav" aria-label="Post navigation">${btn(older, 'prev')}${btn(newer, 'next')}</nav>`;
+    return `<nav class="post-nav" data-i18n-label="post-nav" aria-label="Post navigation">${btn(older, 'prev')}${btn(newer, 'next')}</nav>`;
 }
 
 async function renderPost(slug, seq) {
@@ -1364,6 +1381,7 @@ async function renderPost(slug, seq) {
     const meta = POSTS.find(p => p.slug === slug);
 
     if (!meta) {
+        currentPostTitle = '';
         app.innerHTML = `
       <div class="empty fade-in">
         <p data-i18n="post-not-found">😕 Post not found</p>
@@ -1373,16 +1391,17 @@ async function renderPost(slug, seq) {
         return;
     }
 
+    currentPostTitle = meta.title;
     document.title = meta.title + ' - ' + SITE.name;
 
     app.innerHTML = `
     <a class="back-btn" onclick="navigate('home')" data-i18n="back-list">← Back to list</a>
     <article class="fade-in">
       <header class="article-header">
-        <h1>${meta.title}</h1>
+        <h1>${esc(meta.title)}</h1>
         <div class="post-meta">
-          <span>📅 ${meta.date}</span>
-          ${(meta.tags || []).map(tag => `<span class="tag">${tag}</span>`).join('')}
+          <span>📅 ${esc(meta.date)}</span>
+          ${(meta.tags || []).map(tag => `<span class="tag">${esc(tag)}</span>`).join('')}
         </div>
       </header>
       <div class="article-content" id="post-body">
