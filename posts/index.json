@@ -1,5 +1,17 @@
 [
   {
+    "slug": "is-ai-written-work-still-mine",
+    "file": "is-ai-written-work-still-mine.md",
+    "title": "AI 写了十万字，那还算我的作品吗？",
+    "date": "2026-12-28",
+    "tags": [
+      "AI",
+      "Essay",
+      "Commentary"
+    ],
+    "excerpt": "前不久我让 AI 帮我完成了一本十万字左右的长文。我提供思路、方向、思想、哲学，做简单修改，剩下的交给它。我的身份在这里是什么？这最终产物，还能算是我的吗？"
+  },
+  {
     "slug": "how-long-since-you-hand-wrote-code",
     "file": "how-long-since-you-hand-wrote-code.md",
     "title": "你有多久没亲手写过代码了？",
