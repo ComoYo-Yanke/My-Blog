@@ -2442,7 +2442,8 @@
             display: grid;
             place-items: center;
             overflow: hidden;
-            background: var(--bg);
+            /* 开屏直接用主题的二次元天空插画做底，盖一层薄纱 */
+            background: var(--bg-veil), var(--bg-image) center / cover no-repeat;
         }
 
         /* 还没拿到 .play 之前，开屏里所有 CSS 动画都停在 0 时刻，等加载完统一起跑 */
@@ -2495,31 +2496,111 @@
             }
         }
 
+        /* 中心聚光：樱花色柔光，把视线引到中间标题 */
         .splash::before {
             content: '';
             position: absolute;
             inset: -20%;
             background:
-                radial-gradient(32rem 24rem at 50% 40%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 64%),
-                radial-gradient(28rem 22rem at 50% 68%, color-mix(in srgb, var(--accent-2) 11%, transparent), transparent 64%);
+                radial-gradient(32rem 24rem at 50% 42%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 64%),
+                radial-gradient(28rem 22rem at 50% 66%, color-mix(in srgb, var(--petal-3) 26%, transparent), transparent 64%),
+                radial-gradient(26rem 20rem at 50% 50%, color-mix(in srgb, #fff 18%, transparent), transparent 62%);
             pointer-events: none;
             z-index: 0;
         }
 
-        /* 粒子，给开屏一点纵深 */
+        /* 细碎星点，给开屏一点纵深 */
         .splash::after {
             content: '';
             position: absolute;
             inset: 0;
             background-image:
-                radial-gradient(circle 3px, var(--grid) 100%, transparent 100%),
-                radial-gradient(circle 2px, var(--grid) 100%, transparent 100%);
-            background-size: 32px 32px, 48px 48px;
-            background-position: 0 0, 24px 24px;
-            -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, transparent 68%);
-            mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, transparent 68%);
+                radial-gradient(circle 2px, color-mix(in srgb, var(--sparkle) 85%, transparent) 100%, transparent 100%),
+                radial-gradient(circle 1.5px, color-mix(in srgb, var(--sparkle) 65%, transparent) 100%, transparent 100%);
+            background-size: 46px 46px, 74px 74px;
+            background-position: 0 0, 23px 31px;
+            -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 16%, transparent 70%);
+            mask-image: radial-gradient(ellipse at 50% 50%, #000 16%, transparent 70%);
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* ---- 樱吹雪：开屏时飘过的花瓣 ---- */
+        .fx-petals {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .fx-petals i {
+            position: absolute;
+            top: -8%;
+            left: var(--x, 50%);
+            width: calc(14px * var(--s, 1));
+            height: calc(11px * var(--s, 1));
+            border-radius: 70% 0 70% 0;
+            background: linear-gradient(135deg, var(--petal-1), var(--petal-3));
+            opacity: 0;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .12));
+            animation: petalFall var(--t, 2.8s) linear var(--d, 0s) both;
+        }
+
+        .fx-petals i:nth-child(3n) {
+            background: linear-gradient(135deg, var(--petal-2), var(--petal-1));
+        }
+
+        .fx-petals i:nth-child(3n + 1) {
+            background: linear-gradient(135deg, var(--petal-3), var(--petal-2));
+        }
+
+        @keyframes petalFall {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 0, 0) rotate(0deg) rotateY(0deg);
+            }
+
+            12% {
+                opacity: .95;
+            }
+
+            55% {
+                transform: translate3d(calc(var(--dx, 8vw) * .5), 58vh, 0) rotate(calc(var(--r, 200deg) * .5)) rotateY(70deg);
+            }
+
+            100% {
+                opacity: .85;
+                transform: translate3d(var(--dx, 8vw), 122vh, 0) rotate(var(--r, 200deg)) rotateY(0deg);
+            }
+        }
+
+        /* ---- 四角星芒 ---- */
+        .fx-star {
+            position: absolute;
+            left: var(--x, 50%);
+            top: var(--y, 50%);
+            width: calc(18px * var(--s, 1));
+            height: calc(18px * var(--s, 1));
+            background: var(--sparkle);
+            clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+            filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sparkle) 80%, transparent));
+            opacity: 0;
+            animation: starTwinkle 1.5s ease-in-out var(--d, 0s) infinite;
+        }
+
+        @keyframes starTwinkle {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: scale(.3) rotate(0deg);
+            }
+
+            50% {
+                opacity: .95;
+                transform: scale(1) rotate(45deg);
+            }
         }
 
         /* ---- 电影感光效层 ---- */
@@ -2982,71 +3063,91 @@
             }
         }
 
-        /* 原子标志：外圈是转动的进度光环 */
+        /* 樱花纹章：两道反向旋转的虚线法阵环 + 发光樱花 */
         .splash-mark {
             position: relative;
-            width: 76px;
-            height: 76px;
+            width: 84px;
+            height: 84px;
             display: grid;
             place-items: center;
             border-radius: 50%;
-            /* 进度环的轨道 */
-            box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent),
-                0 0 36px color-mix(in srgb, var(--accent) 12%, transparent);
+            background: radial-gradient(circle,
+                    color-mix(in srgb, var(--accent) 22%, transparent),
+                    transparent 68%);
+            box-shadow:
+                0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+                0 0 40px color-mix(in srgb, var(--accent) 26%, transparent);
             animation: splashMarkIn .9s cubic-bezier(.22, 1, .36, 1) .9s both;
         }
 
         .splash-mark::before {
             content: '';
             position: absolute;
-            inset: 0;
+            inset: -8px;
             border-radius: 50%;
-            background: conic-gradient(from 0deg,
-                    transparent 0deg,
-                    transparent 195deg,
-                    color-mix(in srgb, var(--accent) 70%, transparent) 265deg,
-                    var(--accent-2) 335deg,
-                    transparent 360deg);
-            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
-            animation: spin 2.6s linear infinite;
+            border: 1.5px dashed color-mix(in srgb, var(--accent) 58%, transparent);
+            animation: spin 9s linear infinite;
         }
 
         .splash-mark::after {
             content: '';
             position: absolute;
-            inset: 12px;
+            inset: 4px;
             border-radius: 50%;
-            background: radial-gradient(circle,
-                    color-mix(in srgb, var(--accent) 20%, transparent),
-                    transparent 70%);
-            animation: pulse 2.2s ease-in-out infinite;
+            border: 1px solid color-mix(in srgb, var(--accent-2) 50%, transparent);
+            border-left-color: transparent;
+            border-right-color: transparent;
+            animation: spin 4.6s linear infinite reverse;
         }
 
-        .splash-atom {
+        .splash-crest {
             position: relative;
-            width: 50px;
-            height: 50px;
+            width: 64px;
+            height: 64px;
             overflow: visible;
         }
 
-        .splash-atom .sp-orbit {
-            fill: none;
-            stroke: color-mix(in srgb, var(--accent) 40%, transparent);
-            stroke-width: 1;
+        .splash-crest .sp-blossom {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: blossomPulse 2.2s ease-in-out infinite alternate;
         }
 
-        .splash-atom .sp-core-halo {
-            fill: color-mix(in srgb, var(--accent) 26%, transparent);
+        .splash-crest .sp-blossom path {
+            fill: color-mix(in srgb, var(--sakura) 86%, #fff);
+            stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+            stroke-width: .7;
         }
 
-        .splash-atom .sp-core {
-            fill: var(--accent);
+        .splash-crest .sp-core {
+            fill: var(--sakura-deep);
+            filter: drop-shadow(0 0 4px var(--sakura-deep));
         }
 
-        .splash-atom .sp-electron {
-            fill: var(--accent-2);
-            filter: drop-shadow(0 0 4px var(--accent-2));
+        .splash-crest .sp-core-dot {
+            fill: #fff;
+            opacity: .85;
+        }
+
+        @keyframes blossomPulse {
+            from {
+                transform: scale(.94);
+            }
+
+            to {
+                transform: scale(1.06);
+            }
+        }
+
+        /* 顶部日文小字：ようこそ */
+        .splash-kana {
+            font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif SC", "Songti SC", serif;
+            font-size: clamp(.85rem, 2.2vw, 1.05rem);
+            letter-spacing: .55em;
+            padding-left: .55em;
+            color: color-mix(in srgb, var(--accent) 80%, var(--text));
+            text-shadow: 0 0 18px color-mix(in srgb, var(--petal-3) 55%, transparent);
+            animation: splashFadeUp .6s cubic-bezier(.22, 1, .36, 1) .2s backwards;
         }
 
         .splash-word {
@@ -3080,8 +3181,8 @@
             width: 0;
             height: 100%;
             border-radius: 3px;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+            background: linear-gradient(90deg, var(--petal-3), var(--accent-2), var(--accent));
+            box-shadow: 0 0 12px color-mix(in srgb, var(--petal-3) 70%, transparent);
             animation: splashFill 1s cubic-bezier(.22, 1, .36, 1) 1.15s forwards;
         }
 
@@ -3152,6 +3253,10 @@
             .fx-orb,
             .fx-vignette,
             .fx-flash,
+            .fx-petals i,
+            .fx-star,
+            .splash-kana,
+            .splash-crest .sp-blossom,
             .splash-rule,
             .w-letter,
             .splash-mark,
@@ -3162,6 +3267,10 @@
             .splash-meta,
             .splash-dots i {
                 animation: none;
+            }
+
+            .fx-star {
+                opacity: .6;
             }
 
             .fx-letterbox {
@@ -3363,7 +3472,7 @@
         </svg>
     </div>
 
-    <!-- 开屏：WELCOME 逐字入场 + 原子标志 + 进度条；内容淡出后遮罩向下滑走并淡出 -->
+    <!-- 开屏：二次元天空背景 + 樱吹雪 + ようこそ + WELCOME 逐字入场 + 樱花纹章 + 进度条 -->
     <div class="splash" id="splash" aria-hidden="true">
         <div class="splash-fx">
             <div class="fx-vignette"></div>
@@ -3375,11 +3484,35 @@
             <div class="fx-orb fx-orb-1"></div>
             <div class="fx-orb fx-orb-2"></div>
             <div class="fx-orb fx-orb-3"></div>
+
+            <!-- 飘过的樱花花瓣 -->
+            <div class="fx-petals">
+                <i style="--x:5%;--dx:16vw;--s:1;--t:3s;--d:.05s;--r:220deg"></i>
+                <i style="--x:14%;--dx:10vw;--s:.75;--t:2.6s;--d:.2s;--r:-180deg"></i>
+                <i style="--x:24%;--dx:14vw;--s:1.15;--t:3.2s;--d:0s;--r:260deg"></i>
+                <i style="--x:36%;--dx:8vw;--s:.85;--t:2.8s;--d:.32s;--r:-220deg"></i>
+                <i style="--x:47%;--dx:12vw;--s:1.05;--t:3.1s;--d:.12s;--r:200deg"></i>
+                <i style="--x:58%;--dx:9vw;--s:.7;--t:2.5s;--d:.26s;--r:-260deg"></i>
+                <i style="--x:68%;--dx:13vw;--s:1.2;--t:3.3s;--d:.02s;--r:240deg"></i>
+                <i style="--x:79%;--dx:8vw;--s:.9;--t:2.7s;--d:.36s;--r:-200deg"></i>
+                <i style="--x:88%;--dx:7vw;--s:1;--t:3s;--d:.16s;--r:230deg"></i>
+                <i style="--x:95%;--dx:5vw;--s:.8;--t:2.9s;--d:.28s;--r:-240deg"></i>
+            </div>
+
+            <!-- 闪烁星芒 -->
+            <span class="fx-star" style="--x:14%;--y:24%;--s:1.1;--d:.2s"></span>
+            <span class="fx-star" style="--x:83%;--y:18%;--s:.8;--d:.55s"></span>
+            <span class="fx-star" style="--x:11%;--y:72%;--s:.7;--d:.4s"></span>
+            <span class="fx-star" style="--x:87%;--y:70%;--s:1.2;--d:.15s"></span>
+            <span class="fx-star" style="--x:22%;--y:46%;--s:.6;--d:.7s"></span>
+            <span class="fx-star" style="--x:76%;--y:44%;--s:.65;--d:.3s"></span>
+
             <div class="fx-letterbox top"></div>
             <div class="fx-letterbox bottom"></div>
             <div class="fx-flash"></div>
         </div>
         <div class="splash-inner">
+            <div class="splash-kana">✦ ようこそ ✦</div>
             <div class="splash-welcome" aria-label="Welcome">
                 <span class="w-letter" style="--i:0">W</span>
                 <span class="w-letter" style="--i:1">E</span>
@@ -3392,31 +3525,18 @@
             <div class="splash-rule"></div>
             <div class="splash-brand">
                 <div class="splash-mark">
-                    <svg class="splash-atom" viewBox="0 0 68 68">
-                        <circle class="sp-core-halo" cx="34" cy="34" r="9" />
-                        <circle class="sp-core" cx="34" cy="34" r="3.4" />
-                        <g transform="rotate(0 34 34)">
-                            <ellipse class="sp-orbit" cx="34" cy="34" rx="27" ry="10" />
-                            <circle class="sp-electron" r="2.6">
-                                <animateMotion dur="2.8s" repeatCount="indefinite"
-                                    path="M7 34a27 10 0 1 0 54 0a27 10 0 1 0 -54 0" />
-                            </circle>
+                    <svg class="splash-crest" viewBox="0 0 84 84">
+                        <g class="sp-blossom">
+                            <g transform="translate(42 43) scale(.95)">
+                                <path d="M0 -6 C -11 -10 -13 -24 -3 -30 L 0 -26 L 3 -30 C 13 -24 11 -10 0 -6 Z" />
+                                <path d="M0 -6 C -11 -10 -13 -24 -3 -30 L 0 -26 L 3 -30 C 13 -24 11 -10 0 -6 Z" transform="rotate(72)" />
+                                <path d="M0 -6 C -11 -10 -13 -24 -3 -30 L 0 -26 L 3 -30 C 13 -24 11 -10 0 -6 Z" transform="rotate(144)" />
+                                <path d="M0 -6 C -11 -10 -13 -24 -3 -30 L 0 -26 L 3 -30 C 13 -24 11 -10 0 -6 Z" transform="rotate(216)" />
+                                <path d="M0 -6 C -11 -10 -13 -24 -3 -30 L 0 -26 L 3 -30 C 13 -24 11 -10 0 -6 Z" transform="rotate(288)" />
+                            </g>
                         </g>
-                        <g transform="rotate(60 34 34)">
-                            <ellipse class="sp-orbit" cx="34" cy="34" rx="27" ry="10" />
-                            <circle class="sp-electron" r="2.6">
-                                <animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"
-                                    calcMode="linear"
-                                    path="M7 34a27 10 0 1 0 54 0a27 10 0 1 0 -54 0" />
-                            </circle>
-                        </g>
-                        <g transform="rotate(120 34 34)">
-                            <ellipse class="sp-orbit" cx="34" cy="34" rx="27" ry="10" />
-                            <circle class="sp-electron" r="2.6">
-                                <animateMotion dur="3.2s" repeatCount="indefinite"
-                                    path="M7 34a27 10 0 1 0 54 0a27 10 0 1 0 -54 0" />
-                            </circle>
-                        </g>
+                        <circle class="sp-core" cx="42" cy="43" r="4.2" />
+                        <circle class="sp-core-dot" cx="42" cy="43" r="1.6" />
                     </svg>
                 </div>
                 <div class="splash-word">CoMoYo-Yanke</div>
