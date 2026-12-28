@@ -1,5 +1,17 @@
 [
   {
+    "slug": "how-long-since-you-hand-wrote-code",
+    "file": "how-long-since-you-hand-wrote-code.md",
+    "title": "你有多久没亲手写过代码了？",
+    "date": "2026-12-28",
+    "tags": [
+      "AI",
+      "Essay",
+      "Commentary"
+    ],
+    "excerpt": "自从 AI 越来越强，我几乎已经完全不手写代码了。认真算了一下，有好几个月了——最多最多就是微调，要改也是看到了直接告诉 AI 改哪里。"
+  },
+  {
     "slug": "domestic-models-light-vs-heavy-use",
     "file": "domestic-models-light-vs-heavy-use.md",
     "title": "DeepSeek 单价低 ≠ 性价比高：我的国产大模型实测感受",
