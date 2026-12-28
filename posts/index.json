@@ -1,5 +1,17 @@
 [
   {
+    "slug": "domestic-models-light-vs-heavy-use",
+    "file": "domestic-models-light-vs-heavy-use.md",
+    "title": "DeepSeek 单价低 ≠ 性价比高：我的国产大模型实测感受",
+    "date": "2026-12-28",
+    "tags": [
+      "AI",
+      "DeepSeek",
+      "Commentary"
+    ],
+    "excerpt": "国产大模型做 PPT、写基础文案确实顺手，但一上代码开发、大型项目、专业建模，和海外头部模型的差距就藏不住了。token 便宜不算数，要算实际的有效产出——这是我真金白银试出来的结论。"
+  },
+  {
     "slug": "gpt-mc-north-final-and-big-fat-fish-reflection",
     "file": "gpt-mc-north-final-and-big-fat-fish-reflection.md",
     "title": "最终效果：GPT 的 MC 北境城，和大肥鱼写了一整夜的反思",
