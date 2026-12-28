@@ -241,19 +241,6 @@ const LANG_COLORS = {
 
 const PROJECTS = [
     {
-        name: '计算机基础学习工具',
-        desc: '四川专升本计算机基础学习工具 — 知识点背诵 + 知识图谱 + 闪卡记忆 + 模拟测验，全面覆盖考试大纲。',
-        url: './project_pc/index.html',
-        icon: '📚',
-        host: 'local',
-        featured: true,
-        langs: [
-            { name: 'JavaScript', pct: 70 },
-            { name: 'CSS', pct: 20 },
-            { name: 'HTML', pct: 10 },
-        ],
-    },
-    {
         name: 'MOA',
         desc: 'Minecraft Online Assistant — a desktop tool that simplifies online multiplayer, supporting LAN, VPN, server and intranet penetration. Fully free and non-profit.',
         url: 'https://github.com/ComoYo-Yanke/MOA',
