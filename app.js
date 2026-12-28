@@ -1901,6 +1901,7 @@ function initCursorFx() {
         requestAnimationFrame(frame);
     }
 
+    let lastPetal = 0;
     window.addEventListener('pointermove', e => {
         tx = e.clientX;
         ty = e.clientY;
@@ -1910,6 +1911,12 @@ function initCursorFx() {
         const ny = e.clientY / window.innerHeight - 0.5;
         document.body.style.setProperty('--par-x', (nx * -16).toFixed(1) + 'px');
         document.body.style.setProperty('--par-y', (ny * -12).toFixed(1) + 'px');
+        /* 划得快一点，身后飘几片小花瓣 */
+        const now = performance.now();
+        if (now - lastPetal > 85) {
+            lastPetal = now;
+            dropCursorPetal(e.clientX, e.clientY);
+        }
         wake();
     }, { passive: true });
 
@@ -1921,6 +1928,20 @@ function initCursorFx() {
     });
 
     paint();
+}
+
+/* 鼠标划过时留下一片很快淡出的花瓣 */
+function dropCursorPetal(x, y) {
+    const el = document.createElement('span');
+    el.className = 'cursor-petal';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.setProperty('--dx', (Math.random() * 28 - 14).toFixed(1) + 'px');
+    el.style.setProperty('--dy', (18 + Math.random() * 22).toFixed(1) + 'px');
+    el.style.setProperty('--rot', Math.round(Math.random() * 180 - 90) + 'deg');
+    el.style.setProperty('--s', (0.6 + Math.random() * 0.55).toFixed(2));
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
 }
 
 /* ============================================================
@@ -2117,38 +2138,8 @@ function initParticles() {
 }
 
 /* ============================================================
-   12. 原子鼠标 / 开屏
+   12. 开屏
    ============================================================ */
-function initAtomCursor() {
-    const atom = document.getElementById('atom');
-    if (!atom || reducedMotion()) return;
-    if (typeof window.matchMedia === 'function' &&
-        !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-    const HOT = 'a,button,[onclick],.stat,.post-card,.project-card,.back-btn,.view-all,.theme-btn';
-    let shown = false;
-
-    /* 原生指针只在自定义指针生效后才藏起来 */
-    document.documentElement.classList.add('atom-cursor-on');
-
-    window.addEventListener('pointermove', e => {
-        atom.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
-        if (!shown) { shown = true; atom.classList.add('on'); }
-        const t = e.target;
-        const hot = !!(t && t.closest && t.closest(HOT));
-        atom.classList.toggle('hot', hot);
-    }, { passive: true });
-
-    window.addEventListener('pointerleave', () => {
-        shown = false;
-        atom.classList.remove('on');
-    });
-    window.addEventListener('pointerenter', () => {
-        shown = true;
-        atom.classList.add('on');
-    });
-}
-
 function revealPage() {
     const body = document.body;
     if (!body || body.classList.contains('reveal')) return;
@@ -2240,7 +2231,6 @@ function init() {
         /* 加载期间环境动效也停着，和开屏动画一起启动 */
         initCursorFx();
         initParticles();
-        initAtomCursor();
     };
 
     const renderReady = Promise.resolve(firstRender).catch(() => { });

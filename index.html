@@ -2326,60 +2326,29 @@
             }
         }
 
-        /* ===================== 白色三角鼠标指针 ===================== */
-        .atom {
+        /* 鼠标划过时飘出的小花瓣 */
+        .cursor-petal {
             position: fixed;
-            left: 0;
-            top: 0;
-            width: 32px;
-            height: 32px;
-            /* 三角形的尖角在 (5,5)，让尖角对准鼠标热点 */
-            margin: -5px 0 0 -5px;
+            width: calc(10px * var(--s, 1));
+            height: calc(8px * var(--s, 1));
+            border-radius: 70% 0 70% 0;
+            background: linear-gradient(135deg, var(--petal-1), var(--petal-3));
             pointer-events: none;
-            z-index: 9999;
+            z-index: 9998;
             opacity: 0;
-            will-change: transform;
-            transition: opacity .2s ease;
+            animation: cursorPetal .85s ease-out forwards;
         }
 
-        .atom.on {
-            opacity: 1;
-        }
+        @keyframes cursorPetal {
+            0% {
+                opacity: .95;
+                transform: translate(-50%, -50%) rotate(0deg) scale(1);
+            }
 
-        .atom-inner {
-            width: 100%;
-            height: 100%;
-            transition: transform .18s cubic-bezier(.34, 1.4, .64, 1);
-        }
-
-        .atom.hot .atom-inner {
-            transform: scale(1.2);
-        }
-
-        .atom svg {
-            display: block;
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-
-        .cursor-arrow {
-            fill: #fff;
-            stroke: rgba(15, 23, 42, .55);
-            stroke-width: 1.4;
-            stroke-linejoin: round;
-            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
-        }
-
-        /* 没有自定义指针时才用系统光标；触屏/减少动效会自动回退 */
-        .atom-cursor-on,
-        .atom-cursor-on * {
-            cursor: none;
-        }
-
-        .atom-cursor-on input,
-        .atom-cursor-on textarea {
-            cursor: text;
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 18px))) rotate(var(--rot, 90deg)) scale(.65);
+            }
         }
 
         /* ===================== 启动黑色遮罩 ===================== */
@@ -2403,7 +2372,7 @@
         .boot-mask {
             position: fixed;
             inset: 0;
-            z-index: 9998; /* 盖住 splash 和页面，留 9999 给原子指针 */
+            z-index: 9998; /* 盖住 splash 和页面 */
             background: #000;
             opacity: 1;
             transition: opacity .6s ease;
@@ -2843,65 +2812,77 @@
             transition: opacity .35s ease, transform .45s cubic-bezier(.33, 0, .2, 1), filter .35s ease;
         }
 
-        /* ---- WELCOME 大字：逐字 3D 翻入 + 高光扫过 ---- */
+        /* ---- WELCOME 大字：糖果渐变 + 逐字弹跳入场 + 轻轻漂浮 ---- */
         .splash-welcome {
             display: flex;
             justify-content: center;
-            gap: clamp(1px, .5vw, 8px);
-            perspective: 900px;
-            font-family: var(--mono);
-            font-size: clamp(2.2rem, 9vw, 5.2rem);
-            font-weight: 700;
-            line-height: 1;
+            gap: clamp(1px, .7vw, 10px);
+            font-family: "Arial Rounded MT Bold", "Yu Gothic UI", "Hiragino Maru Gothic ProN", "Segoe UI", sans-serif;
+            font-size: clamp(2.4rem, 10vw, 5.6rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: .02em;
         }
 
         .w-letter {
             display: inline-block;
-            background-image: linear-gradient(90deg,
-                    color-mix(in srgb, var(--text) 82%, var(--accent)) 0%,
-                    color-mix(in srgb, var(--text) 82%, var(--accent)) 32%,
-                    #fff 48%,
-                    var(--accent-2) 56%,
-                    color-mix(in srgb, var(--text) 82%, var(--accent)) 68%,
-                    color-mix(in srgb, var(--text) 82%, var(--accent)) 100%);
-            background-size: 300% 100%;
-            background-position: 100% 0;
+            padding: 0 .03em;
+            background-image: linear-gradient(180deg,
+                    #ffffff 4%,
+                    #ffd3e8 20%,
+                    #ff7fbd 44%,
+                    #b06cf8 72%,
+                    #5b8def 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            transform-origin: 50% 100%;
+            filter:
+                drop-shadow(0 2px 0 rgba(255, 255, 255, .95))
+                drop-shadow(0 6px 14px color-mix(in srgb, var(--accent-2) 42%, transparent))
+                drop-shadow(0 0 20px color-mix(in srgb, var(--petal-3) 55%, transparent));
+            transform-origin: 50% 85%;
             opacity: 0;
             animation:
-                wLetterIn .9s cubic-bezier(.16, 1, .3, 1) calc(.3s + var(--i) * .075s) both,
-                wLetterShine 1.2s ease calc(1s + var(--i) * .04s) both;
+                wLetterPop .72s cubic-bezier(.22, 1.2, .36, 1) calc(.2s + var(--i) * .07s) both,
+                wLetterFloat 1.9s ease-in-out calc(.95s + var(--i) * .13s) infinite alternate;
         }
 
-        @keyframes wLetterIn {
+        .w-letter:nth-child(odd) {
+            --tilt: -2.2deg;
+        }
+
+        .w-letter:nth-child(even) {
+            --tilt: 2.2deg;
+        }
+
+        @keyframes wLetterPop {
             0% {
                 opacity: 0;
-                transform: translateY(.55em) rotateX(-82deg) scale(.72);
-                filter: blur(14px);
+                transform: translateY(.6em) scale(.2) rotate(-28deg);
             }
 
-            55% {
+            62% {
                 opacity: 1;
-                filter: blur(0);
+                transform: translateY(-.08em) scale(1.14) rotate(var(--tilt, 2deg));
+            }
+
+            82% {
+                transform: translateY(.02em) scale(.96) rotate(0deg);
             }
 
             100% {
                 opacity: 1;
-                transform: translateY(0) rotateX(0) scale(1);
-                filter: blur(0);
+                transform: translateY(0) scale(1) rotate(var(--tilt, 0deg));
             }
         }
 
-        @keyframes wLetterShine {
-            0% {
-                background-position: 100% 0;
+        @keyframes wLetterFloat {
+            from {
+                transform: translateY(0) rotate(var(--tilt, 2deg));
             }
 
-            100% {
-                background-position: -100% 0;
+            to {
+                transform: translateY(-6px) rotate(calc(var(--tilt, 2deg) * -1.4));
             }
         }
 
@@ -3207,6 +3188,7 @@
 
             .w-letter {
                 opacity: 1;
+                transform: rotate(var(--tilt, 0deg));
             }
 
             .splash-rule {
@@ -3479,15 +3461,6 @@
 
     <!-- 跟着鼠标走的两层背景光效 -->
     <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
-
-    <!-- 鼠标指针：圆角白色等腰三角形，斜向像普通光标 -->
-    <div class="atom" id="atom" aria-hidden="true">
-        <div class="atom-inner">
-            <svg viewBox="0 0 32 32">
-                <path class="cursor-arrow" d="M5 5 L26 15 L15 26 Z" />
-            </svg>
-        </div>
-    </div>
 
     <nav class="navbar">
         <div class="navbar-inner">
