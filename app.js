@@ -70,6 +70,8 @@ const I18N = {
     'about-hi':       { en: "Hi, I'm",                   cn: '你好，我是' },
     'about-built':    { en: 'This blog is built with pure HTML + CSS + JavaScript and hosted on Cloudflare Pages.',
                          cn: '本博客使用纯 HTML + CSS + JavaScript 构建，托管于 Cloudflare Pages。' },
+    'about-motto':    { en: 'Stay rational, think and comment with reason, and never be a slave to emotion.',
+                         cn: '保持理智、理性思考和评论，不做情绪的奴隶。' },
     'about-tech':     { en: 'Tech Stack',   cn: '技术栈' },
     'about-contact':  { en: 'Contact',      cn: '联系方式' },
     'about-flag':     { en: 'China',        cn: '中国' },
@@ -1333,6 +1335,7 @@ function renderAbout() {
         <h2><span data-i18n="about-hi">Hi, I'm</span> ${SITE.name} 👋</h2>
         <p data-i18n="hero-bio">${SITE.bio}</p>
         <p data-i18n="about-built">This blog is built with pure HTML + CSS + JavaScript and hosted on Cloudflare Pages.</p>
+        <p data-i18n="about-motto">Stay rational, think and comment with reason, and never be a slave to emotion.</p>
 
         <h3><span data-i18n="about-tech">Tech Stack</span></h3>
         <ul>
