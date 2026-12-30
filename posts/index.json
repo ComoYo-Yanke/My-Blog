@@ -12,6 +12,18 @@
     "excerpt": "对落后的担忧可能源于未来是否有自由主权。可对于人权完整的普通人，有什么区别？一个国家拥有的技术水平，与一个普通人能够享受到的技术成果之间，存在着相当长的距离。"
   },
   {
+    "slug": "empiricism-and-todays-ai",
+    "file": "empiricism-and-todays-ai.md",
+    "title": "经验主义用在今天的AI？",
+    "date": "2026-12-30",
+    "tags": [
+      "AI",
+      "Essay",
+      "Commentary"
+    ],
+    "excerpt": "警惕经验主义。过去的成功能够证明一个国家具有追赶的能力，却无法证明它在未来任何技术范式下都必然追赶成功。历史经验可以作为判断的依据，却不能代替对当前竞争机制的分析。"
+  },
+  {
     "slug": "domestic-models-light-vs-heavy-use",
     "file": "domestic-models-light-vs-heavy-use.md",
     "title": "DeepSeek 单价低 ≠ 性价比高：我的国产大模型实测感受",
